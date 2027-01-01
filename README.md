@@ -14,10 +14,6 @@ Development of the original [saniwa](https://github.com/iwasa-kosui/saniwa) has 
 
 The Japanese and English pages are separate HTML files. Update both in the same pull request. The tests compare their element ids, code excerpts and commands.
 
-## Code excerpts
-
-The code excerpts in the `/lyren/` and `/ja/lyren/` pages are copied from saniwa-lyren. Each caption links to the source file at the commit it was copied from. When the source changes, update the excerpt and the link together.
-
 ## Origin
 
 The site was first copied from `site/` of iwasa-kosui/saniwa at commit `5ccd9b4f364914717ed28a078c7bc45c65f04d19`, without its commit history. The explanation of OpenID Connect and the sequence diagram come from that version.

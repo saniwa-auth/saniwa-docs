@@ -1,6 +1,7 @@
-import { setUpAgreement } from "./agreement.js";
 import { setUpConcept } from "./concept.js";
+import { setUpPluginCheck } from "./plugin-check.js";
 import { setUpSequence } from "./sequence.js";
+import { setUpWorld } from "./world.js";
 
 const controlledBy = (button) => document.getElementById(button.getAttribute("aria-controls"));
 
@@ -80,4 +81,5 @@ setUpContents();
 for (const root of document.querySelectorAll("[data-tabs]")) setUpTabs(root);
 for (const figure of document.querySelectorAll(".sequence")) setUpSequence(figure);
 for (const figure of document.querySelectorAll(".concept")) setUpConcept(figure);
-for (const figure of document.querySelectorAll(".agreement")) setUpAgreement(figure);
+for (const figure of document.querySelectorAll(".plugin-check")) setUpPluginCheck(figure);
+for (const figure of document.querySelectorAll(".world")) setUpWorld(figure);
