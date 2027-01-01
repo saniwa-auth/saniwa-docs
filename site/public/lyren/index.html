@@ -324,7 +324,7 @@
         <h3>Proofs across operations</h3>
         <p>In addition to individual decisions, properties are proved for every order of operations. The proved properties hold under both settings.</p>
         <h3>Generated and running implementations</h3>
-        <p>Implementations in Rust, Blood, and TypeScript are generated from the rules, and the Lyren type checker verifies that they return the same results. The OpenID Provider for evaluation uses external components for the clock, randomness, cryptography, TLS, and storage.</p>
+        <p>Implementations in Rust, Blood, and TypeScript are generated from the rules, and the Lyren type checker verifies that they make the same decisions as the rules. The OpenID Provider for evaluation uses external components for the clock, randomness, cryptography, TLS, and storage.</p>
         <p>Generating implementations in Go and Java is planned as future work.</p>
       </section>
 
@@ -346,7 +346,8 @@
         <h3>Properties of the rules</h3>
         <p>Induction proves that the invariants hold in every state reachable from the initial state. Mutation tests also confirm that the corresponding proof fails when a rule is broken.</p>
         <h3>Agreement of the implementations</h3>
-        <p>In Lyren, the <code>dependent</code> dialect for proofs and the <code>full</code> dialect for execution cannot share modules. Each implementation therefore outputs its decisions as a table, and the type checker verifies that the table agrees with the rules used for the proofs.</p>
+        <p>In Lyren, the <code>dependent</code> dialect for proofs and the <code>full</code> dialect for execution cannot share modules, so execution needs an implementation separate from the rules used for the proofs. To detect differences between the two, each implementation outputs its results as a table, and the type checker compares the table with the results of the rules.</p>
+        <p>The decision to accept or reject a request is verified to agree with the rules for every input. The responses, events, and state updates of the generated implementations are run on representative inputs and verified to match the results of the rules. This verification does not guarantee agreement on other inputs.</p>
       </section>
 
       <section id="limits">
