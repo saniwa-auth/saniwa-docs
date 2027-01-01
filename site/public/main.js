@@ -76,4 +76,4 @@ const setUpContents = () => {
 
 setUpContents();
 for (const root of document.querySelectorAll("[data-tabs]")) setUpTabs(root);
-setUpSequence(document.querySelector(".sequence"));
+for (const figure of document.querySelectorAll(".sequence")) setUpSequence(figure);

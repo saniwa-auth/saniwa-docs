@@ -1,6 +1,6 @@
 # saniwa-docs
 
-Japanese documentation site for [saniwa-lean](https://github.com/saniwa-auth/saniwa-lean) and [saniwa-lyren](https://github.com/saniwa-auth/saniwa-lyren), published at https://saniwa.kosui.me.
+Japanese documentation site for [saniwa-lean](https://github.com/saniwa-auth/saniwa-lean), published at https://saniwa.kosui.me. A subpage at `/lyren/` covers [saniwa-lyren](https://github.com/saniwa-auth/saniwa-lyren).
 
 Development of the original [saniwa](https://github.com/iwasa-kosui/saniwa) has ended. Its successor is saniwa-lean. Using the original saniwa in production is not recommended.
 
@@ -8,11 +8,11 @@ Development of the original [saniwa](https://github.com/iwasa-kosui/saniwa) has 
 
 - `site/public`: the static files of the site. There is no build step.
 - `site/wrangler.jsonc`: the Cloudflare Workers configuration.
-- `tests`: checks on the links and element ids of the page.
+- `tests`: checks on the links and element ids of the pages.
 
 ## Code excerpts
 
-The code excerpts in the page are copied from saniwa-lyren. Each caption links to the source file at the commit it was copied from. When the source changes, update the excerpt and the link together.
+The code excerpts in the `/lyren/` page are copied from saniwa-lyren. Each caption links to the source file at the commit it was copied from. When the source changes, update the excerpt and the link together.
 
 ## Origin
 

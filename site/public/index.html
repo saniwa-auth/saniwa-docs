@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>saniwa ドキュメント</title>
-  <meta name="description" content="saniwa は、OpenID Connect の標準仕様の規則を証明を書ける言語で記述するプロジェクトです。Lean 4 を使う saniwa-lean と Lyren を使う saniwa-lyren を開発しています。">
-  <meta property="og:title" content="saniwa ドキュメント">
-  <meta property="og:description" content="saniwa は、OpenID Connect の標準仕様の規則を証明を書ける言語で記述するプロジェクトです。Lean 4 を使う saniwa-lean と Lyren を使う saniwa-lyren を開発しています。">
+  <title>saniwa-lean ドキュメント</title>
+  <meta name="description" content="saniwa-lean は、OpenID Connect の標準仕様を記述する DSL を Lean 4 で開発するプロジェクトです。現在は開発の初期段階です。">
+  <meta property="og:title" content="saniwa-lean ドキュメント">
+  <meta property="og:description" content="saniwa-lean は、OpenID Connect の標準仕様を記述する DSL を Lean 4 で開発するプロジェクトです。現在は開発の初期段階です。">
   <meta property="og:url" content="https://saniwa.kosui.me/">
   <link rel="canonical" href="https://saniwa.kosui.me/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -21,137 +21,43 @@
         <summary>目次</summary>
         <ol>
           <li><a href="#overview">目的</a></li>
-          <li><a href="#projects">2つのプロジェクト</a></li>
-          <li><a href="#lean">saniwa-lean</a></li>
-          <li><a href="#lyren">saniwa-lyren</a></li>
+          <li><a href="#status">現在の状態</a></li>
+          <li><a href="#build">ビルドと試験</a></li>
           <li><a href="#basics">OpenID Connect の基礎</a></li>
           <li><a href="#standards">関連する標準仕様</a></li>
+          <li><a href="#related">関連プロジェクト</a></li>
         </ol>
       </details>
     </nav>
 
     <main id="main" tabindex="-1">
       <header class="hero">
-        <h1>saniwa</h1>
-        <p class="lead">saniwa は、OpenID Connect の標準仕様の規則を証明を書ける言語で記述するプロジェクトです。Lean 4 を使う saniwa-lean と、Lyren を使う saniwa-lyren を開発しています。</p>
-        <p class="notice">どちらも開発の初期段階で、OpenID Provider としてはまだ利用できません。</p>
+        <h1>saniwa-lean</h1>
+        <p class="lead">saniwa-lean は、OpenID Connect の標準仕様を記述する DSL を <a href="https://lean-lang.org/">Lean 4</a> で開発するプロジェクトです。</p>
+        <p class="notice">開発の初期段階で、まだ利用できません。</p>
+        <p class="note">ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lean">GitHub</a> で、MIT ライセンスのもと公開しています。</p>
       </header>
 
       <section id="overview">
         <h2>目的</h2>
         <p>「Google でログイン」のように、自社のアカウントで外部のアプリケーションにログインできるようにするには、OpenID Provider が必要です。OpenID Provider は、ユーザーを認証し、その結果をアプリケーションに伝えるサーバーです。両者のやり取りは、OpenID Connect という標準仕様で定められています。</p>
         <p>既製の認証サービスや認証サーバーを導入すると、アカウントの管理方法や画面は製品の仕様に制約されます。一方、自社で開発すると、10本を超える RFC と関連仕様を正しく実装する必要があります。実装の不備は、不正ログインや情報漏洩に直結します。</p>
-        <p>saniwa は、標準仕様の規則をプログラムとして記述し、その性質を証明で検証することを目指しています。</p>
+        <p>saniwa-lean は、標準仕様を Lean 4 の DSL で記述できるようにすることを目指しています。Lean 4 は、プログラミング言語と定理証明支援系を兼ねています。</p>
       </section>
 
-      <section id="projects">
-        <h2>2つのプロジェクト</h2>
-        <dl class="items">
-          <dt><a href="#lean">saniwa-lean</a></dt>
-          <dd>標準仕様を記述する DSL を Lean 4 で開発します。現在は、ビルドと試験の土台だけがあります。</dd>
-          <dt><a href="#lyren">saniwa-lyren</a></dt>
-          <dd>認可サーバーの規則を Lyren で直接記述します。現在は、認可コードの交換に関する小さな判定1つを検証しています。</dd>
-        </dl>
-      </section>
-
-      <section id="lean">
-        <h2>saniwa-lean</h2>
-        <p>saniwa-lean は、OpenID Connect の標準仕様を記述する DSL を開発するプロジェクトです。DSL の土台には、定理証明支援系でもあるプログラミング言語の <a href="https://lean-lang.org/">Lean 4</a> を使用します。ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lean">GitHub</a> で、MIT ライセンスのもと公開しています。</p>
-        <h3>現在の状態</h3>
+      <section id="status">
+        <h2>現在の状態</h2>
         <p>リポジトリにあるのは、ビルド、試験、CI の土台です。DSL と標準仕様の規則は、まだ含まれていません。</p>
-        <h3>ビルドと試験</h3>
+      </section>
+
+      <section id="build">
+        <h2>ビルドと試験</h2>
         <p>Lean 4.37.1 を使用します。バージョンは <code>lean-toolchain</code> ファイルで固定しています。</p>
         <pre tabindex="0" role="group" aria-label="saniwa-lean をビルドして試験するコマンド"><code>git clone https://github.com/saniwa-auth/saniwa-lean.git
 cd saniwa-lean
 lake build
 lake test</code></pre>
         <p>現在の試験は、Lean のバージョンとライブラリの読み込みだけを確認します。CI では、Lean の公式配布物の SHA-256 を照合してから同じコマンドを実行します。</p>
-      </section>
-
-      <section id="lyren">
-        <h2>saniwa-lyren</h2>
-        <p>saniwa-lyren は、OAuth 2.0 と OpenID Connect の認可サーバーの規則を <a href="https://github.com/lyren-lang/lyren">Lyren</a> で直接記述する実験的なプロジェクトです。証明と実装の両方を Lyren で記述することを目指しています。ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lyren">GitHub</a> で、MIT ライセンスのもと公開しています。</p>
-        <h3>現在の状態</h3>
-        <p>検証の対象は、認可コードをトークンに交換してよいかを決める判定1つです。認可サーバーとしては利用できません。</p>
-        <h3>題材の判定</h3>
-        <p>RFC 6749 は、認可コードの再利用について次のように規定しています。</p>
-        <blockquote lang="en" cite="https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2">
-          <p>If an authorization code is used more than once, the authorization server MUST deny the request</p>
-        </blockquote>
-        <p class="source"><a href="https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2">RFC 6749 Section 4.1.2</a></p>
-        <p>saniwa-lyren の判定は、コードを提示したクライアント、コードの使用状況、有効期限の3つの事実から結果を決めます。</p>
-        <div class="decision" tabindex="0" role="group" aria-label="判定の一覧">
-          <table>
-            <thead><tr><th scope="col">クライアント</th><th scope="col">使用状況</th><th scope="col">有効期限</th><th scope="col">結果</th></tr></thead>
-            <tbody>
-              <tr><td>発行先と異なる</td><td>問わない</td><td>問わない</td><td><code>reject</code></td></tr>
-              <tr><td>発行先と同じ</td><td>使用済み</td><td>問わない</td><td><code>report_replay</code></td></tr>
-              <tr><td>発行先と同じ</td><td>未使用</td><td>期限内</td><td><code>redeem</code></td></tr>
-              <tr><td>発行先と同じ</td><td>未使用</td><td>期限切れ</td><td><code>reject</code></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>交換を認める結果は <code>redeem</code> だけです。<code>report_replay</code> は使用済みのコードの再提示を示し、<code>reject</code> は拒否を示します。</p>
-        <h3>しくみ</h3>
-        <p>Lyren には、証明用の <code>dependent</code> と実行用の <code>full</code> という2つの方言があります。方言の間ではモジュールを共有できないため、同じ判定を2回記述しています。正とするのは証明用の定義です。</p>
-        <figure class="excerpt"><figcaption><a href="https://github.com/saniwa-auth/saniwa-lyren/blob/d93384540d9b827c4737f57cd337a830ac0d3695/spec/redemption.lyr">spec/redemption.lyr</a></figcaption><pre tabindex="0" role="group" aria-label="spec/redemption.lyr の抜粋" data-source="saniwa-lyren/spec/redemption.lyr"><code>let {pub} decide : code_status -&gt; client_match -&gt; timeliness -&gt; redemption :=
-  | s c t -&gt;
-    elim (| (m : client_match) -&gt; redemption) (
-      elim (| (u : code_status) -&gt; redemption) (
-        elim (| (l : timeliness) -&gt; redemption) redeem reject t
-      ) report_replay s
-    ) reject c</code></pre></figure>
-        <figure class="excerpt"><figcaption><a href="https://github.com/saniwa-auth/saniwa-lyren/blob/d93384540d9b827c4737f57cd337a830ac0d3695/runtime/redemption.lyr">runtime/redemption.lyr</a></figcaption><pre tabindex="0" role="group" aria-label="runtime/redemption.lyr の抜粋" data-source="saniwa-lyren/runtime/redemption.lyr"><code>let {pub} decide : code_status -&gt; client_match -&gt; timeliness -&gt; redemption :=
-  | s c t -&gt; match c with
-    | different_client -&gt; reject
-    | same_client -&gt; match s with
-      | code_redeemed -&gt; report_replay
-      | code_unused -&gt; match t with
-        | in_time -&gt; redeem
-        | expired -&gt; reject</code></pre></figure>
-        <p>2つの判定が一致することは、次の流れで検査します。</p>
-        <figure class="agreement" aria-labelledby="agreement-caption">
-          <svg class="art art-wide" viewBox="0 0 740 220" role="img" aria-label="証明用の定義と、実行用の判定から出力した結果の表を、Lyren の検査器で照合する流れの図"><rect class="c-sheet" x="10" y="10" width="190" height="64" rx="6"/><text class="c-caption" x="105" y="38" text-anchor="middle">証明用の定義</text><text class="c-sub" x="105" y="58" text-anchor="middle">spec/</text><rect class="c-sheet" x="10" y="140" width="190" height="64" rx="6"/><text class="c-caption" x="105" y="168" text-anchor="middle">実行用の判定</text><text class="c-sub" x="105" y="188" text-anchor="middle">runtime/</text><rect class="c-sheet" x="275" y="140" width="190" height="64" rx="6"/><text class="c-caption" x="370" y="168" text-anchor="middle">結果の表</text><text class="c-sub" x="370" y="188" text-anchor="middle">全8通りの入力</text><rect class="c-sheet" x="540" y="75" width="190" height="64" rx="6"/><text class="c-caption" x="635" y="103" text-anchor="middle">一致の証明を検査</text><text class="c-sub" x="635" y="123" text-anchor="middle">conformance/</text><path class="c-link" d="M200,42H635V67"/><path class="c-head" d="M635,75l-4,-8h8Z"/><path class="c-link" d="M200,172H267"/><path class="c-head" d="M275,172l-8,-4v8Z"/><path class="c-link" d="M465,172H635V147"/><path class="c-head" d="M635,139l-4,8h8Z"/></svg>
-          <svg class="art art-narrow" viewBox="0 0 340 310" role="img" aria-label="証明用の定義と、実行用の判定から出力した結果の表を、Lyren の検査器で照合する流れの図"><rect class="c-sheet" x="180" y="8" width="152" height="64" rx="6"/><text class="c-caption" x="256" y="36" text-anchor="middle">実行用の判定</text><text class="c-sub" x="256" y="56" text-anchor="middle">runtime/</text><rect class="c-sheet" x="180" y="116" width="152" height="64" rx="6"/><text class="c-caption" x="256" y="144" text-anchor="middle">結果の表</text><text class="c-sub" x="256" y="164" text-anchor="middle">全8通りの入力</text><rect class="c-sheet" x="8" y="116" width="152" height="64" rx="6"/><text class="c-caption" x="84" y="144" text-anchor="middle">証明用の定義</text><text class="c-sub" x="84" y="164" text-anchor="middle">spec/</text><rect class="c-sheet" x="80" y="236" width="180" height="64" rx="6"/><text class="c-caption" x="170" y="264" text-anchor="middle">一致の証明を検査</text><text class="c-sub" x="170" y="284" text-anchor="middle">conformance/</text><path class="c-link" d="M256,72V108"/><path class="c-head" d="M256,116l-4,-8h8Z"/><path class="c-link" d="M84,180V208H150V228"/><path class="c-head" d="M150,236l-4,-8h8Z"/><path class="c-link" d="M256,180V208H190V228"/><path class="c-head" d="M190,236l-4,-8h8Z"/></svg>
-          <figcaption id="agreement-caption">判定の一致を検査する流れ</figcaption>
-        </figure>
-        <ol>
-          <li>実行用のプログラムが、8通りの入力すべてに対する判定の結果を求めます。</li>
-          <li>プログラムは、結果を <code>dependent</code> の表として出力します。</li>
-          <li>Lyren の検査器が、表と証明用の定義が一致することの証明を検査します。</li>
-        </ol>
-        <p>検査が誤りを検出できることも確認しています。実行用の判定を壊す3つのパッチを1つずつ適用し、検査器がすべてを拒否することを確かめます。CI では、これらの検査を毎回実行します。</p>
-        <h3>検証していないこと</h3>
-        <ul>
-          <li>文字列の比較や時刻の計算など、サーバーが3つの事実を求める処理</li>
-          <li>結果の表を出力するプログラムの正しさ</li>
-          <li>入力の値の列挙漏れ。値は手作業で列挙しており、追加を忘れた値は照合されません</li>
-          <li>認可コードの交換が最大1回であることなど、複数の状態にまたがる性質</li>
-        </ul>
-        <h3>検査の実行</h3>
-        <p>Lyren の <code>nightly-2026-12-31.244</code> を使用します。インストール用のスクリプトは、配布物の SHA-256 を照合してから展開します。</p>
-        <pre tabindex="0" role="group" aria-label="saniwa-lyren を取得するコマンド"><code>git clone https://github.com/saniwa-auth/saniwa-lyren.git
-cd saniwa-lyren</code></pre>
-        <div class="tabs" data-tabs>
-          <div class="tablist" aria-label="実行環境" hidden>
-            <button type="button" id="tab-run-linux" aria-controls="panel-run-linux">Linux (x86_64)</button>
-            <button type="button" id="tab-run-macos" aria-controls="panel-run-macos">macOS (Docker)</button>
-          </div>
-          <div class="tabpanel" id="panel-run-linux">
-            <h4>Linux (x86_64)</h4>
-            <p><code>curl</code>、<code>git</code>、<code>sha256sum</code>、<code>tar</code> が必要です。</p>
-            <pre tabindex="0" role="group" aria-label="Linux で検査を実行するコマンド"><code>sh toolchain/install.sh "$HOME/lyren"
-PATH="$HOME/lyren/lyren-linux-x86_64:$PATH" sh scripts/check.sh</code></pre>
-          </div>
-          <div class="tabpanel" id="panel-run-macos">
-            <h4>macOS (Docker)</h4>
-            <p>Docker、<code>curl</code>、<code>tar</code> と、<code>sha256sum</code> または <code>shasum</code> が必要です。</p>
-            <pre tabindex="0" role="group" aria-label="macOS で検査を実行するコマンド"><code>sh toolchain/install.sh "$HOME/lyren"
-LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
-            <p>検査は、ネットワークに接続しないコンテナの中で実行されます。</p>
-          </div>
-        </div>
-        <p>すべての検査に成功すると、最後に <code>OK</code> と表示されます。</p>
       </section>
 
       <section id="basics">
@@ -337,7 +243,7 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
 
       <section id="standards">
         <h2>関連する標準仕様</h2>
-        <p>OpenID Provider の開発に関わる主な標準仕様です。saniwa-lean と saniwa-lyren が対応済みの仕様を示すものではありません。</p>
+        <p>OpenID Provider の開発に関わる主な標準仕様です。saniwa-lean が対応済みの仕様を示すものではありません。</p>
         <dl class="items">
           <dt><a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a></dt>
           <dd>ログインの手順、ID Token、UserInfo を規定する仕様です。</dd>
@@ -355,6 +261,14 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
           <dd>認可レスポンスの送信元を示し、取り違えを防ぐ仕様です。</dd>
           <dt><a href="https://www.rfc-editor.org/rfc/rfc9700.html">セキュリティ推奨事項 (RFC 9700)</a></dt>
           <dd>OAuth 2.0 の最新のセキュリティ対策をまとめた文書です。</dd>
+        </dl>
+      </section>
+
+      <section id="related">
+        <h2>関連プロジェクト</h2>
+        <dl class="items">
+          <dt><a href="/lyren/">saniwa-lyren</a></dt>
+          <dd>認可サーバーの規則を Lyren で直接記述する実験的なプロジェクトです。</dd>
         </dl>
       </section>
     </main>
