@@ -325,9 +325,21 @@
         <p>対象の標準仕様は、RFC 6749、RFC 7636、OpenID Connect Core 1.0 です。策定中の OAuth 2.1 の草案にも対応し、2026年12月11日に公開された <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a> を参照しています。</p>
         <p>発行先と異なるクライアントが使用済みの認可コードを提示した場合、saniwa-lyren はリクエストを拒否しますが、発行済みのトークンは失効させません。失効させると、認可コードを入手した第三者が、正規のクライアントのトークンを無効にできるためです。OAuth 2.1 の草案も、不正なリクエストを受けた場合にトークンを失効させないことを推奨しています。saniwa-lyren は、発行先と異なるクライアントのリクエストにもこの推奨が当てはまると解釈しています。</p>
         <h3>クライアントごとの設定</h3>
-        <p>OAuth 2.0 と OAuth 2.1 のどちらの設定を適用するかは、クライアントごとに選択できます。選択しない場合は、OAuth 2.1 の設定を適用します。</p>
-        <p>設定によって異なるのは、トークンリクエストの <code>redirect_uri</code> と PKCE を省略できる条件です。OAuth 2.0 の設定では、<code>redirect_uri</code> は必須です。PKCE は、機密クライアントが <code>nonce</code> を使用する場合に限り省略できます。OAuth 2.1 の設定では、<code>redirect_uri</code> は省略できますが、PKCE は必須です。そのほかの規則は、どちらの設定でも同じです。</p>
-        <p>2つの設定の内容は saniwa-lyren が定めたもので、標準仕様の要件とは次の点が異なります。RFC 6749 では、認可リクエストに <code>redirect_uri</code> を含めた場合に限り、トークンリクエストでも必須です。OAuth 2.0 の設定では、常に必須とします。RFC 6749 に PKCE の規定はありませんが、OAuth 2.0 の設定では、機密クライアントが <code>nonce</code> を使用する場合を除いて必須とします。OAuth 2.1 の草案では、条件を満たす機密クライアントは PKCE を省略できますが、OAuth 2.1 の設定では常に必須とします。</p>
+        <p>OAuth 2.0 と OAuth 2.1 のどちらの設定を適用するかは、クライアントごとに選択できます。選択しない場合は、OAuth 2.1 の設定を適用します。適用する設定は認可コードの発行時に記録するため、発行後に設定を変更しても、発行済みの認可コードには影響しません。</p>
+        <table class="settings">
+          <caption>設定によって異なる要件</caption>
+          <thead>
+            <tr><td></td><th scope="col">OAuth 2.0</th><th scope="col">OAuth 2.1</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">トークンリクエストの <code>redirect_uri</code></th><td>必須</td><td>省略可</td></tr>
+            <tr><th scope="row">機密クライアントの PKCE</th><td><code>nonce</code> があれば省略可</td><td>必須</td></tr>
+            <tr><th scope="row">公開クライアントの PKCE</th><td>必須</td><td>必須</td></tr>
+          </tbody>
+        </table>
+        <p>送信された <code>redirect_uri</code> は、どちらの設定でも、認可リクエストの値と一致する必要があります。そのほかの規則も、どちらの設定でも同じです。</p>
+        <p>PKCE を省略するには、認可リクエストに <code>nonce</code> を含める必要があります。規則が確認するのは <code>nonce</code> の有無だけで、クライアントが ID トークンの <code>nonce</code> を検証することは確認できません。</p>
+        <p>2つの設定の内容は saniwa-lyren が定めたもので、標準仕様の要件とは異なります。RFC 6749 では、認可リクエストに <code>redirect_uri</code> を含めた場合に限り、トークンリクエストでも必須です。RFC 6749 に PKCE の規定はありません。OAuth 2.1 の草案では、条件を満たす機密クライアントは PKCE を省略できます。</p>
         <h3>操作の順序によらない性質の証明</h3>
         <p>操作をどの順序で実行しても成り立つ性質を証明します。証明した性質は、OAuth 2.0 と OAuth 2.1 のどちらの設定でも成り立ちます。</p>
         <h3>実装の生成と実行</h3>

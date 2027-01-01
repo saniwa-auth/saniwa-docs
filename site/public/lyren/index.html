@@ -324,9 +324,21 @@
         <p>The target standards are RFC 6749, RFC 7636, and OpenID Connect Core 1.0. saniwa-lyren also supports the OAuth 2.1 draft, which is not yet a formal standard, and refers to <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a>, published on December 11, 2026.</p>
         <p>When another client presents a used code, the request is rejected and the issued tokens are kept. This prevents a third party that obtained the code from revoking the tokens of the legitimate client. We interpret this as consistent with the draft’s recommendation to avoid revocation caused by invalid requests.</p>
         <h3>Settings per client</h3>
-        <p>Each client uses either the OAuth 2.0 setting or the OAuth 2.1 setting. The OAuth 2.1 setting applies when none is specified.</p>
-        <p>The setting changes how <code>redirect_uri</code> in the token request and PKCE are handled. Under the OAuth 2.0 setting, <code>redirect_uri</code> is required, and a confidential client can omit PKCE when it uses a <code>nonce</code>. Under the OAuth 2.1 setting, <code>redirect_uri</code> can be omitted and PKCE is required. All other rules are the same under both settings.</p>
-        <p>This division is a policy of saniwa-lyren and does not match the standards exactly. RFC 6749 requires <code>redirect_uri</code> in the token request only if the authorization request included it, and it does not define PKCE. The OAuth 2.1 draft allows confidential clients that meet certain conditions to omit PKCE.</p>
+        <p>Each client uses either the OAuth 2.0 setting or the OAuth 2.1 setting. The OAuth 2.1 setting applies when none is specified. The setting is recorded when an authorization code is issued, so later changes do not affect codes that have already been issued.</p>
+        <table class="settings">
+          <caption>Requirements that depend on the setting</caption>
+          <thead>
+            <tr><td></td><th scope="col">OAuth 2.0</th><th scope="col">OAuth 2.1</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>redirect_uri</code> in the token request</th><td>Required</td><td>Optional</td></tr>
+            <tr><th scope="row">PKCE for confidential clients</th><td>Optional with a <code>nonce</code></td><td>Required</td></tr>
+            <tr><th scope="row">PKCE for public clients</th><td>Required</td><td>Required</td></tr>
+          </tbody>
+        </table>
+        <p>Under both settings, a <code>redirect_uri</code> in the token request must match the value in the authorization request. All other rules are also the same under both settings.</p>
+        <p>To omit PKCE, the authorization request must contain a <code>nonce</code>. The rules check only that the <code>nonce</code> is present. They cannot check that the client verifies the <code>nonce</code> in the ID token.</p>
+        <p>These settings are a policy of saniwa-lyren and do not match the standards exactly. RFC 6749 requires <code>redirect_uri</code> in the token request only if the authorization request included it, and it does not define PKCE. The OAuth 2.1 draft allows confidential clients that meet certain conditions to omit PKCE.</p>
         <h3>Proofs across operations</h3>
         <p>In addition to individual decisions, properties are proved for every order of operations. The proved properties hold under both settings.</p>
         <h3>Generated and running implementations</h3>
