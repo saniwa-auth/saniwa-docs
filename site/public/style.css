@@ -3291,6 +3291,88 @@ button[aria-disabled="true"] {
   stroke-width: 1.5;
 }
 
+.figure-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.figure-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.figure-key li::before {
+  width: 1.5rem;
+  height: 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--surface);
+  content: "";
+}
+
+.figure-key .key-own::before {
+  border-style: dashed;
+}
+
+.figure-key .key-run::before {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+
+.figure-key .key-vendor::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.key-scope {
+  container-type: inline-size;
+}
+
+.checks .figure-key {
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+}
+
+.checks .figure-key li {
+  gap: 0.35rem;
+}
+
+.checks .figure-key li::before {
+  width: 1.25rem;
+}
+
+@container (max-width: 41.99rem) {
+  .key-scope .figure-key {
+    display: none;
+  }
+}
+
+@container (min-width: 42rem) {
+  .checks .figure-key {
+    display: none;
+  }
+}
+
+.items dd {
+  max-width: none;
+}
+
+.v-issue {
+  fill: color-mix(in srgb, var(--bad) 8%, var(--bg));
+  stroke: var(--bad);
+}
+
+.items .checks {
+  margin: 0.75rem 0;
+}
+
 .v-own {
   stroke-dasharray: 5 4;
 }
