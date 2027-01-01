@@ -223,6 +223,11 @@ main dd {
   font-size: 1.1rem;
 }
 
+.note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .notice {
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
@@ -362,12 +367,6 @@ figcaption {
 
 .sequence {
   position: relative;
-}
-
-@media (min-width: 1080px) {
-  .sequence {
-    margin-right: calc(-1 * clamp(0rem, (100vw - 68rem) / 2 + 1rem, 11rem));
-  }
 }
 
 .sequence > figcaption {
@@ -846,6 +845,13 @@ button.msg-label:hover,
   background: var(--surface);
 }
 
+pre .line {
+  display: inline-block;
+  min-width: 100%;
+  padding-left: 0.5rem;
+  vertical-align: top;
+}
+
 pre {
   max-width: 100%;
   margin: 0.25rem 0 1rem;
@@ -953,7 +959,7 @@ button[aria-disabled="true"] {
 }
 
 /* 図の幅は置かれた列で決まるため、コンテナクエリで構図を切り替える */
-.agreement {
+.concept {
   container-type: inline-size;
 }
 
@@ -976,8 +982,18 @@ button[aria-disabled="true"] {
   fill: var(--text);
 }
 
-.art :is(.c-sheet, .c-link) {
+.art :is(.c-sheet, .c-edge, .c-link, .c-node, .c-body, .c-cross, .c-leader, .c-check > *, .c-pill, .c-halo, .f-ledger, .f-ticket, .f-pill, .e-db, .e-transaction) {
   stroke-width: 1.5;
+}
+
+.art .c-zone {
+  fill: var(--surface);
+}
+
+.art .c-band {
+  fill: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .art .c-caption {
@@ -985,16 +1001,21 @@ button[aria-disabled="true"] {
   font-weight: 600;
 }
 
-.art .c-sub {
+.art .c-sub,
+.art .c-note {
   fill: var(--muted);
   font-size: 14px;
 }
 
+.art-narrow .c-band,
 .art-narrow .c-caption {
   font-size: 13.5px;
 }
 
-.art-narrow .c-sub {
+.art-narrow .c-sub,
+.art-narrow .c-note,
+.art-narrow .c-doc,
+.art-narrow .c-small {
   font-size: 11px;
 }
 
@@ -1003,13 +1024,73 @@ button[aria-disabled="true"] {
   stroke: var(--muted);
 }
 
-.art .c-head {
+.art .c-doc {
+  fill: var(--muted);
+  font-size: 14px;
+}
+
+.art-narrow .c-doc {
+  font-size: 11px;
+}
+
+.art .c-bar {
+  fill: var(--line);
+}
+
+.art .c-mark {
+  fill: var(--soft);
+}
+
+.art :is(.c-key, .c-end, .c-head, .c-icon) {
   fill: var(--accent);
 }
 
 .art .c-link {
   fill: none;
   stroke: var(--accent);
+}
+
+.art .c-leader {
+  fill: none;
+  stroke: var(--line);
+}
+
+.art .c-edge {
+  stroke: var(--accent);
+}
+
+.art .c-node {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.art .c-block {
+  fill: var(--accent);
+}
+
+.art .c-block-title {
+  fill: var(--bg);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.art .c-block-sub {
+  fill: var(--bg);
+  font-size: 14px;
+}
+
+.art-narrow .c-block-title {
+  font-size: 13.5px;
+}
+
+.art-narrow .c-block-sub {
+  font-size: 11.5px;
+}
+
+.art .c-dot {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 1.5;
 }
 
 @container (min-width: 42rem) {
@@ -1020,6 +1101,21 @@ button[aria-disabled="true"] {
   .art-narrow {
     display: none;
   }
+}
+
+.concept-switch .control[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.art [data-exit="error"] .c-link {
+  stroke: var(--bad);
+}
+
+.art [data-exit="error"] .c-head {
+  fill: var(--bad);
 }
 
 /* 参加者の見出しを固定するので、狭い画面でも経路の文字を省ける */
@@ -1172,6 +1268,312 @@ button[aria-disabled="true"] {
   .sequence.is-enhanced .seq-controls .control {
     padding-inline: 0.3rem;
   }
+}
+
+.concept {
+  margin: 1.5rem 0;
+}
+
+.concept-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.concept-art .c-link,
+.concept-art .c-check path {
+  stroke-dasharray: 1 1;
+}
+
+.concept-art .c-pill {
+  fill: var(--bg);
+  stroke: var(--accent);
+}
+
+.concept-art .c-example .c-leader {
+  stroke: var(--accent);
+}
+
+.concept-art .c-example .c-note {
+  fill: var(--text);
+}
+
+.concept-art .c-check circle {
+  fill: var(--bg);
+  stroke: var(--accent);
+}
+
+.concept-art .c-check path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.concept-art .c-pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 10;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.concept.is-ready .c-part {
+  cursor: pointer;
+  user-select: none;
+}
+
+.concept-art .c-body {
+  fill: var(--soft);
+  stroke: var(--accent);
+}
+
+@media (hover: hover) {
+  .concept.is-ready .c-part:not(.is-broken):hover .c-body {
+    fill: color-mix(in srgb, var(--accent) 20%, var(--bg));
+  }
+}
+
+.concept-art .c-label {
+  fill: var(--muted);
+  font-size: 14px;
+}
+
+.concept-art .c-value {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.concept-art.art-narrow .c-value {
+  font-size: 13.5px;
+}
+
+.concept-art .c-cross {
+  fill: none;
+  stroke: var(--bad);
+  stroke-linecap: round;
+  visibility: hidden;
+}
+
+.concept-art .c-cross.is-shown {
+  visibility: visible;
+}
+
+.concept-art .c-part.is-broken .c-body {
+  fill: var(--bg);
+  stroke: var(--bad);
+  stroke-dasharray: 6 4;
+}
+
+.concept-art .c-part.is-broken .c-icon {
+  fill: var(--bad);
+}
+
+.concept-art .c-part.is-broken text {
+  fill: var(--bad);
+}
+
+.concept.is-playing :is(.c-req, .c-rule):not(.is-lit) .c-mark {
+  fill: none;
+}
+
+.concept.is-playing :is(.c-req, .c-rule):not(.is-lit) .c-key {
+  fill: var(--line);
+}
+
+.concept.is-playing .c-wire:not(.is-started) .c-from,
+.concept.is-playing .c-wire:not(.is-lit) .c-to,
+.concept.is-playing :is(.c-step, .c-feed):not(.is-lit) .c-head,
+.concept.is-playing .c-check:not(.is-lit) {
+  visibility: hidden;
+}
+
+.concept.is-playing .c-node:not(.is-lit) {
+  fill: var(--bg);
+  stroke: var(--muted);
+}
+
+.concept.is-playing .c-edge:not(.is-lit) {
+  stroke: var(--line);
+}
+
+.concept.is-playing .c-example.is-lit .c-pill {
+  fill: var(--accent);
+}
+
+.concept.is-playing .c-example.is-lit .c-note {
+  fill: var(--bg);
+  font-weight: 700;
+}
+
+.concept-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.concept-switch .control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding-inline: 0.2rem;
+  font-size: 0.8rem;
+}
+
+.concept-switch .control.is-broken {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.concept-switch .control.is-broken .concept-icon {
+  fill: var(--bad);
+}
+
+.concept-switch .concept-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.concept-slots {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.concept-slot p {
+  margin: 0;
+}
+
+.concept-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.concept-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: var(--accent);
+}
+
+.concept-rule {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.concept-slot.is-broken .concept-rule {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.concept-slot.is-broken .concept-icon {
+  fill: var(--bad);
+}
+
+.concept-options {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.concept-options .control {
+  padding-inline: 0.25rem;
+  font-size: 0.85rem;
+  word-break: keep-all;
+}
+
+.concept-options .control[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.concept-options .control[data-valid="false"][aria-pressed="true"] {
+  border-color: var(--bad);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--bad);
+  color: var(--bad);
+}
+
+.concept-result {
+  min-height: 1.85em;
+  margin: 0.75rem 0 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.concept.is-broken .concept-result {
+  color: var(--bad);
+}
+
+.concept figcaption {
+  margin-top: 0.75rem;
+}
+
+@container (max-width: 41.99rem) {
+  .concept-slots {
+    margin-top: 0.4rem;
+  }
+
+  .concept.is-ready .concept-slot:not(.is-open) {
+    display: none;
+  }
+
+  .concept.is-ready .concept-name {
+    display: none;
+  }
+
+  .concept-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+
+  .concept-options .control[data-valid="false"] {
+    grid-column: 1 / -1;
+  }
+
+  .concept-result {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+
+  .concept figcaption {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+}
+
+@container (min-width: 42rem) {
+  .concept-switch {
+    display: none;
+  }
+
+  .concept-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0;
+  }
+
+  .concept-slot {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+}
+
+.agreement {
+  container-type: inline-size;
 }
 
 .tabpanel {
