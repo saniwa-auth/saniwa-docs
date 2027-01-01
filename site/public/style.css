@@ -277,6 +277,20 @@ main dd {
   background: var(--surface);
 }
 
+.demo-link {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.demo-link:hover {
+  text-decoration: underline;
+}
+
 footer {
   max-width: 68rem;
   margin: 5rem auto 0;
