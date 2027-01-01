@@ -19,7 +19,7 @@ const verdicts = [
 
 const connections = (session: ReturnType<typeof Session.initial>) => kindNames.map((kind) => Session.connected(session, kind));
 
-describe("プラグインの型検査", () => {
+describe("プラグインの検証", () => {
   it("3種類が、それぞれ4つの実装と2つの要件を持つ", () => {
     expect(kindNames).toEqual(["storage", "authentication", "interface"]);
     expect(kindNames.flatMap((kind) => Plugin.implementations(kind).map((name) => [kind, name]))).toEqual(

@@ -3256,3 +3256,57 @@ button[aria-disabled="true"] {
     min-height: 1.7em;
   }
 }
+
+.checks {
+  container-type: inline-size;
+}
+
+.checks figcaption {
+  margin-top: 0.75rem;
+}
+
+.v-node,
+.v-check {
+  fill: var(--surface);
+  stroke: var(--rule);
+}
+
+.v-check {
+  fill: var(--soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.v-arrow,
+.v-tick {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.v-tick {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.v-mark {
+  fill: var(--accent);
+}
+
+.checks text {
+  font-size: 11.5px;
+  text-anchor: middle;
+}
+
+.checks .v-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.checks .v-sub {
+  fill: var(--muted);
+}
+
+.checks .v-left {
+  text-anchor: start;
+}
