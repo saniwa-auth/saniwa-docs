@@ -1,7 +1,3 @@
-import { setUpConcept } from "./concept.js";
-import { setUpEmbedding } from "./embedding.js";
-import { setUpFunctionFigure } from "./function-figure.js";
-import { setUpPipeline } from "./pipeline.js";
 import { setUpSequence } from "./sequence.js";
 
 const controlledBy = (button) => document.getElementById(button.getAttribute("aria-controls"));
@@ -80,10 +76,4 @@ const setUpContents = () => {
 
 setUpContents();
 for (const root of document.querySelectorAll("[data-tabs]")) setUpTabs(root);
-setUpPipeline(document.querySelector(".pipeline"), document.querySelector(".pipeline-detail"));
-setUpConcept(document.querySelector(".concept"));
-setUpSequence(document.querySelector(".sequence"));
-setUpFunctionFigure(document.querySelector(".function"));
-setUpEmbedding(document.querySelector(".embedding"), document.querySelector('[data-source="examples/typescript-op/execution/client.ts"]'));
-// 遷移表を読み込めない場合も、ほかの図と静的な説明は使えるようにする
-import("./simulator.js").then(({ setUpSimulator }) => setUpSimulator(document.querySelector("[data-simulator]")));
+for (const figure of document.querySelectorAll(".sequence")) setUpSequence(figure);
