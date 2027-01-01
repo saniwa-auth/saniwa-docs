@@ -379,7 +379,7 @@
         <p>Invariants are conditions that must always hold, and they are proved by induction. Mutation tests also change the rules to incorrect ones and confirm that the corresponding proof fails. These tests show that the proofs can detect errors in the rules.</p>
         <h3>Agreement of the implementations</h3>
         <p>In Lyren, the <code>dependent</code> dialect for proofs and the <code>full</code> dialect for execution cannot share modules, so execution needs an implementation separate from the rules used for the proofs. To detect differences between the two, each implementation outputs its results as a table, which is compared with the results of the rules.</p>
-        <p>When an implementation is generated from the rules, the rules read by the generator are written back to Lyren and proved equal to the original rules. This proof does not cover identifier comparison, time comparison, or map updates, which are compared on representative inputs instead. The comparison on representative inputs does not guarantee agreement on other inputs.</p>
+        <p>When an implementation is generated from the rules, the rules read by the generator are written back to Lyren and proved equal to the original rules. This proof covers only how the generator reads the rules, not the code that it writes in each language. The generated code is checked by comparing its results with the rules. Identifier comparison, time comparison, and map updates are implemented for each language and compared on representative inputs. The comparison on representative inputs does not guarantee agreement on other inputs.</p>
       </section>
 
       <section id="limits">
