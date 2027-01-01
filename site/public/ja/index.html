@@ -67,15 +67,22 @@
         <p>このプロジェクトの目的は、標準仕様への準拠と実装の自由度を両立した OpenID Provider を構築できるようにすることです。</p>
         <h3>既存の選択肢</h3>
         <p>次の図は、各選択肢の代表的な構成と問題点を示します。</p>
-        <ul class="figure-key">
-          <li class="key-vendor">提供元が運用</li>
-          <li class="key-run">製品を自社で運用</li>
-          <li class="key-own">自社で開発</li>
-        </ul>
+        <div class="key-scope">
+          <ul class="figure-key">
+            <li class="key-vendor">提供元が運用</li>
+            <li class="key-run">製品を自社で運用</li>
+            <li class="key-own">自社で開発</li>
+          </ul>
+        </div>
         <dl class="items">
           <dt>IDaaS</dt>
           <dd>
             <figure class="checks">
+              <ul class="figure-key">
+                <li class="key-vendor">提供元が運用</li>
+                <li class="key-run">製品を自社で運用</li>
+                <li class="key-own">自社で開発</li>
+              </ul>
               <svg class="art art-wide" viewBox="0 0 752 209" role="img" aria-label="IDaaS の構成図。アプリが認可サーバーにリクエストを送信し、ログインの結果に基づいてトークンを受け取る。認可サーバー、ログイン画面、ユーザー情報は提供元が運用し、追加の処理は自社で開発する。問題点: 多くのサービスでは、処理を追加できる時点が限られる。多くのサービスでは、利用者が増えると料金も増える。サービスによっては、パスワードハッシュを自由に取り出せない。">
                 <rect class="v-node v-own" x="1" y="1" width="86" height="44" rx="6"/><text class="v-name" x="44" y="27.5">アプリ</text><rect class="v-node v-vendor" x="169" y="1" width="170" height="44" rx="6"/><text class="v-name v-on" x="254" y="27.5">認可サーバー</text><rect class="v-node v-vendor" x="421" y="1" width="152" height="44" rx="6"/><text class="v-name v-on" x="497" y="27.5">ログイン画面</text><rect class="v-node v-vendor" x="641" y="1" width="110" height="44" rx="6"/><text class="v-name v-on" x="696" y="27.5">ユーザー情報</text>
                 <path class="v-arrow" d="M87,16L169,16M163,12L169,16L163,20"/><path class="v-arrow" d="M169,30L87,30M93,26L87,30L93,34"/><text class="v-sub" x="128" y="10">リクエスト</text><text class="v-sub" x="128" y="44">トークン</text>
@@ -83,18 +90,18 @@
                 <path class="v-arrow" d="M573,23L641,23M635,19L641,23L635,27M579,19L573,23L579,27"/>
                 <path class="v-arrow" d="M254,45L254,73M250,67L254,73L258,67M250,51L254,45L258,51"/><rect class="v-node v-own" x="169" y="73" width="170" height="36" rx="6"/><text class="v-name" x="254" y="95.5">追加の処理</text>
                 <rect class="v-issue" x="70" y="140" width="210" height="68" rx="6"/><path class="v-issue" d="M233,140.5L254,112L247,140.5"/><text class="v-left v-item" x="80" y="161">多くのサービスでは、</text><text class="v-left v-item" x="80" y="179">処理を追加できる</text><text class="v-left v-item" x="80" y="197">時点が限られる</text>
-                <rect class="v-issue" x="306" y="140" width="210" height="68" rx="6"/><path class="v-issue" d="M473,140.5L497,48L487,140.5"/><text class="v-left v-item" x="316" y="161">多くのサービスでは、</text><text class="v-left v-item" x="316" y="179">利用者が増えると</text><text class="v-left v-item" x="316" y="197">料金も増える</text>
+                <rect class="v-issue" x="306" y="140" width="210" height="68" rx="6"/><path class="v-issue" d="M359,140.5L337,48L373,140.5"/><text class="v-left v-item" x="316" y="161">多くのサービスでは、</text><text class="v-left v-item" x="316" y="179">利用者が増えると</text><text class="v-left v-item" x="316" y="197">料金も増える</text>
                 <rect class="v-issue" x="541" y="140" width="210" height="68" rx="6"/><path class="v-issue" d="M689,140.5L696,48L703,140.5"/><text class="v-left v-item" x="551" y="161">サービスによっては、</text><text class="v-left v-item" x="551" y="179">パスワードハッシュを</text><text class="v-left v-item" x="551" y="197">自由に取り出せない</text>
               </svg>
               <svg class="art art-narrow" viewBox="0 0 340 290" role="img" aria-label="IDaaS の構成図。アプリが認可サーバーにリクエストを送信し、ログインの結果に基づいてトークンを受け取る。認可サーバー、ログイン画面、ユーザー情報は提供元が運用し、追加の処理は自社で開発する。問題点: 多くのサービスでは、処理を追加できる時点が限られる。多くのサービスでは、利用者が増えると料金も増える。サービスによっては、パスワードハッシュを自由に取り出せない。">
                 <rect class="v-node v-own" x="1" y="1" width="90" height="44" rx="6"/><text class="v-name" x="46" y="27.5">アプリ</text><rect class="v-node v-vendor" x="167" y="1" width="172" height="44" rx="6"/><text class="v-name v-on" x="253" y="27.5">認可サーバー</text>
                 <path class="v-arrow" d="M91,16L167,16M161,12L167,16L161,20"/><path class="v-arrow" d="M167,30L91,30M97,26L91,30L97,34"/><text class="v-sub" x="129" y="10">リクエスト</text><text class="v-sub" x="129" y="44">トークン</text>
                 <rect class="v-node v-vendor" x="195" y="85" width="144" height="40" rx="6"/><text class="v-name v-on" x="267" y="109.5">ログイン画面</text><path class="v-arrow" d="M252,45L252,85M248,79L252,85L256,79"/><path class="v-arrow" d="M292,85L292,45M288,51L292,45L296,51"/><text class="v-left v-sub" x="194" y="69">ログイン</text><text class="v-left v-sub" x="299" y="69">結果</text>
-                <path class="v-arrow" d="M183,45L183,105L137,105M143,101L137,105L143,109"/><path class="v-arrow" d="M179,51L183,45L187,51"/><rect class="v-node v-own" x="1" y="85" width="136" height="40" rx="6"/><text class="v-name" x="69" y="109.5">追加の処理</text>
+                <path class="v-arrow" d="M176,45L176,105L137,105M143,101L137,105L143,109"/><path class="v-arrow" d="M172,51L176,45L180,51"/><rect class="v-node v-own" x="1" y="85" width="136" height="40" rx="6"/><text class="v-name" x="69" y="109.5">追加の処理</text>
                 <path class="v-arrow" d="M267,125L267,149M263,143L267,149L271,143M263,131L267,125L271,131"/><rect class="v-node v-vendor" x="195" y="149" width="144" height="40" rx="6"/><text class="v-name v-on" x="267" y="173.5">ユーザー情報</text>
                 <rect class="v-issue" x="1" y="139" width="150" height="68" rx="6"/><path class="v-issue" d="M62,139.5L69,128L76,139.5"/><text class="v-left v-item" x="11" y="160">多くのサービスでは、</text><text class="v-left v-item" x="11" y="178">処理を追加できる</text><text class="v-left v-item" x="11" y="196">時点が限られる</text>
-                <rect class="v-issue" x="1" y="221" width="172" height="68" rx="6"/><path class="v-issue" d="M155,221.5L192,121L169,221.5"/><text class="v-left v-item" x="11" y="242">多くのサービスでは、</text><text class="v-left v-item" x="11" y="260">利用者が増えると</text><text class="v-left v-item" x="11" y="278">料金も増える</text>
-                <rect class="v-issue" x="183" y="221" width="156" height="68" rx="6"/><path class="v-issue" d="M260,221.5L267,192L274,221.5"/><text class="v-left v-item" x="193" y="242">サービスによっては、</text><text class="v-left v-item" x="193" y="260">パスワードハッシュを</text><text class="v-left v-item" x="193" y="278">自由に取り出せない</text>
+                <rect class="v-issue" x="1" y="221" width="178" height="68" rx="6"/><path class="v-issue" d="M161,221.5L189,48L175,221.5"/><text class="v-left v-item" x="11" y="242">多くのサービスでは、</text><text class="v-left v-item" x="11" y="260">利用者が増えると</text><text class="v-left v-item" x="11" y="278">料金も増える</text>
+                <rect class="v-issue" x="189" y="221" width="150" height="68" rx="6"/><path class="v-issue" d="M260,221.5L267,192L274,221.5"/><text class="v-left v-item" x="199" y="242">サービスによっては、</text><text class="v-left v-item" x="199" y="260">パスワードハッシュを</text><text class="v-left v-item" x="199" y="278">自由に取り出せない</text>
               </svg>
             </figure>
             <p>IDaaS (Identity as a Service) は、認証機能を提供するクラウドサービスです。アカウント管理の方式や画面は、サービスが提供する機能を使用して設定します。追加した処理から認証の結果に反映できる内容も、多くのサービスでは決められているため、自社の要件を満たせない場合があります。料金は、月間アクティブユーザー数などに基づいて計算されます。別のサービスへ移行するときにパスワードハッシュを取り出せないと、ユーザーによるパスワードの再設定が必要になることがあります。</p>
@@ -102,6 +109,11 @@
           <dt>セルフホスト型の認可サーバー</dt>
           <dd>
             <figure class="checks" aria-labelledby="hosted-caption">
+              <ul class="figure-key">
+                <li class="key-vendor">提供元が運用</li>
+                <li class="key-run">製品を自社で運用</li>
+                <li class="key-own">自社で開発</li>
+              </ul>
               <svg class="art art-wide" viewBox="0 0 752 209" role="img" aria-label="セルフホスト型の認可サーバーの構成図。アプリが認可サーバーにリクエストを送信し、ログインの結果に基づいてトークンを受け取る。認可サーバーの製品とデータベースは自社で運用し、ログインと同意、ユーザー情報は自社で開発する。問題点: 認可サーバーとデータベースの運用が必要になる。ログインの処理の安全性を、自社で確保する必要がある。ユーザー管理の機能を、自社で用意する必要がある。">
                 <rect class="v-node v-own" x="1" y="1" width="86" height="44" rx="6"/><text class="v-name" x="44" y="27.5">アプリ</text><rect class="v-node v-run" x="169" y="1" width="170" height="44" rx="6"/><text class="v-name" x="254" y="27.5">認可サーバー</text><rect class="v-node v-own" x="421" y="1" width="152" height="44" rx="6"/><text class="v-name" x="497" y="27.5">ログインと同意</text><rect class="v-node v-own" x="641" y="1" width="110" height="44" rx="6"/><text class="v-name" x="696" y="27.5">ユーザー情報</text>
                 <path class="v-arrow" d="M87,16L169,16M163,12L169,16L163,20"/><path class="v-arrow" d="M169,30L87,30M93,26L87,30L93,34"/><text class="v-sub" x="128" y="10">リクエスト</text><text class="v-sub" x="128" y="44">トークン</text>
@@ -116,11 +128,11 @@
                 <rect class="v-node v-own" x="1" y="1" width="90" height="44" rx="6"/><text class="v-name" x="46" y="27.5">アプリ</text><rect class="v-node v-run" x="167" y="1" width="172" height="44" rx="6"/><text class="v-name" x="253" y="27.5">認可サーバー</text>
                 <path class="v-arrow" d="M91,16L167,16M161,12L167,16L161,20"/><path class="v-arrow" d="M167,30L91,30M97,26L91,30L97,34"/><text class="v-sub" x="129" y="10">リクエスト</text><text class="v-sub" x="129" y="44">トークン</text>
                 <rect class="v-node v-own" x="195" y="85" width="144" height="40" rx="6"/><text class="v-name" x="267" y="109.5">ログインと同意</text><path class="v-arrow" d="M252,45L252,85M248,79L252,85L256,79"/><path class="v-arrow" d="M292,85L292,45M288,51L292,45L296,51"/><text class="v-left v-sub" x="194" y="69">ログイン</text><text class="v-left v-sub" x="299" y="69">結果</text>
-                <path class="v-arrow" d="M183,45L183,105L137,105M143,101L137,105L143,109"/><path class="v-arrow" d="M179,51L183,45L187,51"/><rect class="v-node v-run" x="1" y="85" width="136" height="40" rx="6"/><text class="v-name" x="69" y="109.5">データベース</text>
+                <path class="v-arrow" d="M176,45L176,105L137,105M143,101L137,105L143,109"/><path class="v-arrow" d="M172,51L176,45L180,51"/><rect class="v-node v-run" x="1" y="85" width="136" height="40" rx="6"/><text class="v-name" x="69" y="109.5">データベース</text>
                 <path class="v-arrow" d="M267,125L267,149M263,143L267,149L271,143M263,131L267,125L271,131"/><rect class="v-node v-own" x="195" y="149" width="144" height="40" rx="6"/><text class="v-name" x="267" y="173.5">ユーザー情報</text>
                 <rect class="v-issue" x="1" y="139" width="150" height="68" rx="6"/><path class="v-issue" d="M62,139.5L69,128L76,139.5"/><text class="v-left v-item" x="11" y="160">認可サーバーと</text><text class="v-left v-item" x="11" y="178">データベースの</text><text class="v-left v-item" x="11" y="196">運用が必要になる</text>
-                <rect class="v-issue" x="1" y="221" width="172" height="68" rx="6"/><path class="v-issue" d="M155,221.5L192,121L169,221.5"/><text class="v-left v-item" x="11" y="242">ログインの処理の</text><text class="v-left v-item" x="11" y="260">安全性を、自社で</text><text class="v-left v-item" x="11" y="278">確保する必要がある</text>
-                <rect class="v-issue" x="183" y="221" width="156" height="68" rx="6"/><path class="v-issue" d="M260,221.5L267,192L274,221.5"/><text class="v-left v-item" x="193" y="242">ユーザー管理の</text><text class="v-left v-item" x="193" y="260">機能を、自社で</text><text class="v-left v-item" x="193" y="278">用意する必要がある</text>
+                <rect class="v-issue" x="1" y="221" width="178" height="68" rx="6"/><path class="v-issue" d="M161,221.5L192,121L175,221.5"/><text class="v-left v-item" x="11" y="242">ログインの処理の</text><text class="v-left v-item" x="11" y="260">安全性を、自社で</text><text class="v-left v-item" x="11" y="278">確保する必要がある</text>
+                <rect class="v-issue" x="189" y="221" width="150" height="68" rx="6"/><path class="v-issue" d="M260,221.5L267,192L274,221.5"/><text class="v-left v-item" x="199" y="242">ユーザー管理の</text><text class="v-left v-item" x="199" y="260">機能を、自社で</text><text class="v-left v-item" x="199" y="278">用意する必要がある</text>
               </svg>
               <figcaption id="hosted-caption">ログインとユーザー管理の機能を含まない製品を使用する場合の構成です。</figcaption>
             </figure>
@@ -129,6 +141,11 @@
           <dt>自社開発</dt>
           <dd>
             <figure class="checks">
+              <ul class="figure-key">
+                <li class="key-vendor">提供元が運用</li>
+                <li class="key-run">製品を自社で運用</li>
+                <li class="key-own">自社で開発</li>
+              </ul>
               <svg class="art art-wide" viewBox="0 0 752 147" role="img" aria-label="自社開発の構成図。アプリが認可サーバーにリクエストを送信し、ログインの結果に基づいてトークンを受け取る。認可サーバー、ログインと同意、ユーザー情報のすべてを自社で開発する。問題点: 10本を超える RFC と関連仕様を参照して実装する必要がある。適合試験だけでは、すべての機能を確認できない。">
                 <rect class="v-node v-own" x="1" y="1" width="86" height="44" rx="6"/><text class="v-name" x="44" y="27.5">アプリ</text><rect class="v-node v-own" x="169" y="1" width="170" height="44" rx="6"/><text class="v-name" x="254" y="27.5">認可サーバー</text><rect class="v-node v-own" x="421" y="1" width="152" height="44" rx="6"/><text class="v-name" x="497" y="27.5">ログインと同意</text><rect class="v-node v-own" x="641" y="1" width="110" height="44" rx="6"/><text class="v-name" x="696" y="27.5">ユーザー情報</text>
                 <path class="v-arrow" d="M87,16L169,16M163,12L169,16L163,20"/><path class="v-arrow" d="M169,30L87,30M93,26L87,30L93,34"/><text class="v-sub" x="128" y="10">リクエスト</text><text class="v-sub" x="128" y="44">トークン</text>
@@ -143,7 +160,7 @@
                 <rect class="v-node v-own" x="195" y="85" width="144" height="40" rx="6"/><text class="v-name" x="267" y="109.5">ログインと同意</text><path class="v-arrow" d="M252,45L252,85M248,79L252,85L256,79"/><path class="v-arrow" d="M292,85L292,45M288,51L292,45L296,51"/><text class="v-left v-sub" x="194" y="69">ログイン</text><text class="v-left v-sub" x="299" y="69">結果</text>
                 <path class="v-arrow" d="M267,125L267,149M263,143L267,149L271,143M263,131L267,125L271,131"/><rect class="v-node v-own" x="195" y="149" width="144" height="40" rx="6"/><text class="v-name" x="267" y="173.5">ユーザー情報</text>
                 <rect class="v-issue" x="1" y="93" width="150" height="68" rx="6"/><path class="v-issue" d="M123,93.5L178,48L137,93.5"/><text class="v-left v-item" x="11" y="114">10本を超える RFC と</text><text class="v-left v-item" x="11" y="132">関連仕様を参照して</text><text class="v-left v-item" x="11" y="150">実装する必要がある</text>
-                <rect class="v-issue" x="1" y="205" width="172" height="68" rx="6"/><path class="v-issue" d="M155,205.5L188,48L169,205.5"/><text class="v-left v-item" x="11" y="226">適合試験だけでは、</text><text class="v-left v-item" x="11" y="244">すべての機能を</text><text class="v-left v-item" x="11" y="262">確認できない</text>
+                <rect class="v-issue" x="1" y="205" width="178" height="68" rx="6"/><path class="v-issue" d="M161,205.5L189,48L175,205.5"/><text class="v-left v-item" x="11" y="226">適合試験だけでは、</text><text class="v-left v-item" x="11" y="244">すべての機能を</text><text class="v-left v-item" x="11" y="262">確認できない</text>
               </svg>
             </figure>
             <p>すべての処理を自由に実装できます。認証機能をアプリケーションに組み込めるため、認可サーバーを別に運用する必要がありません。一方、仕様の解釈や実装に誤りがあると、認可コードの再利用などの脆弱性が生じるおそれがあります。OpenID Connect の適合試験は公開されており、誰でも使用できます。試験の対象に含まれない機能は、自社で確認する必要があります。</p>
@@ -153,6 +170,7 @@
         <!-- /shared:purpose -->
         <h3>saniwa-lean のアプローチ</h3>
         <p>saniwa-lean では、標準仕様の要件を DSL の規則として記述し、その規則を検証したうえで OpenID Provider のロジックを生成することを目標としています。生成したロジックはアプリケーションに組み込むため、認可サーバーを別に運用する必要はありません。データベースや画面などは、開発者が自由に選択できます。</p>
+        <p>既存の選択肢の問題のうち、認可サーバーの別運用、独自の処理を追加できる時点の制約、標準仕様への準拠の確認に対応することを目標としています。一方、ログインの処理、ユーザー管理、データベースの運用は、引き続き開発者が担当します。証明と検証の対象に含まれない要件も、開発者が確認する必要があります。</p>
       </section>
 
       <section id="concept">

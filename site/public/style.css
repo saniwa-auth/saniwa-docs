@@ -3316,6 +3316,36 @@ button[aria-disabled="true"] {
   background: var(--accent);
 }
 
+.key-scope {
+  container-type: inline-size;
+}
+
+.checks .figure-key {
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+}
+
+.checks .figure-key li {
+  gap: 0.35rem;
+}
+
+.checks .figure-key li::before {
+  width: 1.25rem;
+}
+
+@container (max-width: 41.99rem) {
+  .key-scope .figure-key {
+    display: none;
+  }
+}
+
+@container (min-width: 42rem) {
+  .checks .figure-key {
+    display: none;
+  }
+}
+
 .items dd {
   max-width: none;
 }
