@@ -27,37 +27,6 @@ export const clearDots = (container) => {
   }
 };
 
-export const clearFlow = (figure) => {
-  for (const dot of figure.querySelectorAll(".c-dot")) dot.remove();
-};
-
-// 途中で取り消されたら false を返す
-export const follow = (path, duration) => new Promise((resolve) => {
-  const svg = path.ownerSVGElement;
-  if (still.matches || svg.getBoundingClientRect().width === 0) return resolve(true);
-  const dot = document.createElementNS(path.namespaceURI, "circle");
-  dot.setAttribute("class", "c-dot");
-  dot.setAttribute("r", "5");
-  const length = path.getTotalLength();
-  const place = (p) => {
-    const { x, y } = path.getPointAtLength(length * p);
-    dot.setAttribute("cx", x);
-    dot.setAttribute("cy", y);
-  };
-  place(0);
-  svg.append(dot);
-  const start = performance.now();
-  const step = (now) => {
-    if (!dot.isConnected) return resolve(false);
-    const p = Math.min(Math.max((now - start) / duration, 0), 1);
-    place(p);
-    if (p < 1) return requestAnimationFrame(step);
-    dot.remove();
-    resolve(true);
-  };
-  requestAnimationFrame(step);
-});
-
 // 途中で取り消されたら false を返す
 export const travel = (container, points, duration) => {
   if (still.matches) return Promise.resolve(true);
