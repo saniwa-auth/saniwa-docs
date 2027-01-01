@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>saniwa-lean ドキュメント</title>
-  <meta name="description" content="saniwa-lean は、OpenID Connect の標準仕様を Lean 4 の DSL で記述し、検証済みのロジックから OpenID Provider を構築するためのプロジェクトです。現在は開発初期です。">
+  <meta name="description" content="saniwa-lean は、OpenID Connect の標準仕様の要件を Lean 4 で検証し、OpenID Provider のロジックを生成するプロジェクトです。現在は開発初期です。">
   <meta property="og:title" content="saniwa-lean ドキュメント">
-  <meta property="og:description" content="saniwa-lean は、OpenID Connect の標準仕様を Lean 4 の DSL で記述し、検証済みのロジックから OpenID Provider を構築するためのプロジェクトです。現在は開発初期です。">
+  <meta property="og:description" content="saniwa-lean は、OpenID Connect の標準仕様の要件を Lean 4 で検証し、OpenID Provider のロジックを生成するプロジェクトです。現在は開発初期です。">
   <meta property="og:url" content="https://saniwa.kosui.me/ja/">
   <link rel="canonical" href="https://saniwa.kosui.me/ja/">
   <link rel="alternate" hreflang="en" href="https://saniwa.kosui.me/">
@@ -51,39 +51,41 @@
     <main id="main" tabindex="-1">
       <header class="hero">
         <h1>saniwa-lean</h1>
-        <p class="lead">saniwa-lean は、OpenID Connect の標準仕様を <a href="https://lean-lang.org/">Lean 4</a> の DSL で記述し、検証済みのロジックから OpenID Provider を構築するためのプロジェクトです。</p>
+        <p class="lead">saniwa-lean は、証明を検査できるプログラミング言語 <a href="https://lean-lang.org/">Lean 4</a> で OpenID Connect の標準仕様の要件を検証し、OpenID Provider のロジックを生成するプロジェクトです。要件の記述には、専用の記述言語 (DSL) を使用します。</p>
         <p class="notice">開発初期のため、利用可能な機能はありません。</p>
         <p class="note">ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lean">GitHub</a> で、MIT ライセンスのもと公開しています。</p>
       </header>
 
       <section id="overview">
         <h2>目的</h2>
-        <p>saniwa-lean の目的は、標準仕様への準拠と実装の自由度を両立した OpenID Provider の構築を可能にすることです。</p>
+        <!-- shared:purpose -->
+        <p>このプロジェクトの目的は、標準仕様への準拠と実装の自由度を両立した OpenID Provider を構築できるようにすることです。</p>
         <h3>既存の選択肢</h3>
         <dl class="items">
           <dt>IDaaS</dt>
-          <dd>IDaaS (Identity as a Service) は、認証機能を提供するクラウドサービスです。アカウント管理の方式や画面は、サービスの仕様に制約されます。</dd>
+          <dd>IDaaS (Identity as a Service) は、認証機能を提供するクラウドサービスです。アカウント管理の方式や画面は、サービスが提供する範囲の中から選択します。</dd>
           <dt>Ory Hydra などの認可サーバー</dt>
-          <dd><a href="https://github.com/ory/hydra">Ory Hydra</a> は、OAuth 2.0 と OpenID Connect のプロトコルを処理するサーバーです。ユーザーやパスワードは管理せず、ログインと同意の処理は利用者が用意するアプリケーションに委ねます。そのため、画面やアカウント管理は自由に設計できます。一方、自社で運用する場合は、アプリケーションとは別にサーバーとデータベースが必要です。プロトコルの実装も、アプリケーションのコードから分離されます。</dd>
+          <dd><a href="https://github.com/ory/hydra">Ory Hydra</a> は、OAuth 2.0 と OpenID Connect のプロトコルを処理するサーバーです。ユーザーやパスワードは管理せず、ログインと同意の処理は開発者が用意するアプリケーションで行います。そのため、画面やアカウント管理は自由に設計できます。プロトコルの処理は Ory Hydra が実行するため、アプリケーションに実装する必要はありません。一方、自社で運用する場合は、アプリケーションとは別にサーバーとデータベースが必要です。</dd>
           <dt>自社開発</dt>
-          <dd>インフラと実装をアプリケーションに統合できます。一方、10本を超える RFC と関連仕様への準拠を自社で担う必要があります。</dd>
+          <dd>認証機能をアプリケーションに組み込めるため、認可サーバーを別に運用する必要がありません。一方、10本を超える RFC と関連仕様に、自社の実装を準拠させる必要があります。</dd>
         </dl>
-        <p>いずれの選択肢でも、認証に関する知識と経験が必要です。たとえば Ory Hydra を利用する場合も、ログインと同意の処理、フォームの CSRF 対策、管理 API のアクセス制御は利用者の責任です。実装や設定の不備は、不正ログインや情報漏洩に直結します。</p>
+        <p>いずれの選択肢でも、認証に関する知識と経験が必要です。たとえば Ory Hydra では、ログインと同意の処理、フォームの CSRF 対策、管理 API のアクセス制御を開発者が実装または設定します。これらに不備があると、不正ログインや情報漏洩が発生するおそれがあります。</p>
+        <!-- /shared:purpose -->
         <h3>saniwa-lean のアプローチ</h3>
-        <p>saniwa-lean は、標準仕様の要件を DSL で記述して検証し、検証済みの DSL から OpenID Provider のロジックを生成する構成を目標としています。生成したロジックはアプリケーションに組み込むため、認可サーバーを別に運用する必要はありません。データベースや画面などは、開発者が自由に選択できます。</p>
+        <p>saniwa-lean では、標準仕様の要件を DSL の規則として記述し、その規則を検証したうえで OpenID Provider のロジックを生成することを目標としています。生成したロジックはアプリケーションに組み込むため、認可サーバーを別に運用する必要はありません。データベースや画面などは、開発者が自由に選択できます。</p>
       </section>
 
       <section id="concept">
         <h2>コンセプト</h2>
-        <p>saniwa-lean は、次の構成を目標としています。図のうち、標準仕様のルール、モデル検査、コード生成、プラグインは未実装です。</p>
+        <p>次の図は、saniwa-lean が目標とする構成です。標準仕様の規則、モデル検査、コード生成、プラグインは未実装です。</p>
         <figure class="concept" aria-labelledby="concept-caption">
           <div class="concept-toolbar">
             <button type="button" class="control concept-play" hidden>検証の流れを再生</button>
           </div>
-          <svg class="art art-wide concept-art" viewBox="0 0 780 744" role="img" aria-label="標準仕様の要件を DSL のルールに対応付けて証明とモデル検査で検証し、生成されたロジックに、差し込み口と形の合うプラグインの部品を組み込む図。不変条件の例は、認可コードの使用は1回だけ">
+          <svg class="art art-wide concept-art" viewBox="0 0 780 744" role="img" aria-label="標準仕様の要件を DSL の規則に対応付け、証明とモデル検査で検証する図。検証した規則から生成したロジックに、差し込み口と形の合うプラグインを組み込む。不変条件の例: 認可コードは1回だけ使用できる">
             <path class="c-zone" d="M12,0H768Q780,0 780,12V340Q780,352 768,352H316Q304,352 304,364V732Q304,744 292,744H12Q0,744 0,732V12Q0,0 12,0Z"/>
             <text class="c-band" x="32" y="32">標準仕様への準拠を検証する部分</text>
-            <text class="c-band" x="328" y="372">自由に構築する部分</text>
+            <text class="c-band" x="328" y="372">自由に選択できる部分</text>
             <rect class="c-sheet" x="32" y="80" width="176" height="112" rx="6"/>
             <text class="c-doc" x="44" y="98">RFC 6749</text>
             <rect class="c-sheet" x="40" y="104" width="176" height="112" rx="6"/>
@@ -127,7 +129,7 @@
             <g class="c-wire" data-wire="0"><path class="c-link" d="M224,164C264,164 272,116 312,116" pathLength="1"/><circle class="c-end c-from" cx="224" cy="164" r="3"/><circle class="c-end c-to" cx="312" cy="116" r="3"/></g>
             <g class="c-wire" data-wire="1"><path class="c-link" d="M224,192C264,192 272,164 312,164" pathLength="1"/><circle class="c-end c-from" cx="224" cy="192" r="3"/><circle class="c-end c-to" cx="312" cy="164" r="3"/></g>
             <g class="c-wire" data-wire="2"><path class="c-link" d="M224,220C264,220 272,212 312,212" pathLength="1"/><circle class="c-end c-from" cx="224" cy="220" r="3"/><circle class="c-end c-to" cx="312" cy="212" r="3"/></g>
-            <text class="c-note" x="268" y="66" text-anchor="middle">要件をルールに対応付け</text>
+            <text class="c-note" x="268" y="66" text-anchor="middle">要件を規則に対応付け</text>
             <g class="c-step">
               <path class="c-link" d="M480,160H545" pathLength="1"/>
               <path class="c-head" d="M553,160l-9,-5v10Z"/>
@@ -155,20 +157,20 @@
             <circle class="c-node" data-layer="4" data-order="0" cx="720" cy="160" r="7"/>
             <g class="c-check"><circle cx="722" cy="224" r="14"/><path d="M716,224l4,5l8,-9" pathLength="1"/></g>
             <g class="c-example">
-              <rect class="c-pill" x="468" y="24" width="300" height="28" rx="14"/>
-              <text class="c-note" x="618" y="43" text-anchor="middle">不変条件の例: 認可コードの使用は1回だけ</text>
+              <rect class="c-pill" x="444" y="24" width="324" height="28" rx="14"/>
+              <text class="c-note" x="606" y="43" text-anchor="middle">不変条件の例: 認可コードは1回だけ使用できる</text>
               <path class="c-leader" d="M640,52V81"/>
             </g>
             <text class="c-caption" x="128" y="272" text-anchor="middle">標準仕様</text>
             <text class="c-caption" x="392" y="272" text-anchor="middle">DSL</text>
             <text class="c-caption" x="640" y="272" text-anchor="middle">証明とモデル検査</text>
-            <text class="c-sub" x="640" y="294" text-anchor="middle">不変条件に違反する操作順序を探索</text>
+            <text class="c-sub" x="640" y="294" text-anchor="middle">不変条件に違反する操作の順序を探索</text>
             <g class="c-feed">
               <path class="c-link" d="M640,304V306Q640,316 628,316H166Q154,316 154,328V360" pathLength="1"/>
               <path class="c-head" d="M154,368l-5,-9h10Z"/>
             </g>
             <text class="c-band" x="168" y="343">コード生成</text>
-            <text class="c-sub" x="268" y="343">DSL の評価結果と比較テスト</text>
+            <text class="c-sub" x="268" y="343">DSL の評価結果との一致をテスト</text>
             <path class="c-pulse" d="M40,368H296Q304,368 304,376V420C294.67,417.33 285.33,414.67 276,412C276,425.33 276,438.67 276,452C285.33,449.33 294.67,446.67 304,444V524C296.85,524 290.25,527.81 286.68,534C283.11,540.19 283.11,547.81 286.68,554C290.25,560.19 296.85,564 304,564V636C294.67,642.67 285.33,649.33 276,656C276,656 276,656 276,656C285.33,662.67 294.67,669.33 304,676V712Q304,720 296,720H40Q32,720 32,712V376Q32,368 40,368Z"/>
             <path class="c-block" d="M40,368H296Q304,368 304,376V420C294.67,417.33 285.33,414.67 276,412C276,425.33 276,438.67 276,452C285.33,449.33 294.67,446.67 304,444V524C296.85,524 290.25,527.81 286.68,534C283.11,540.19 283.11,547.81 286.68,554C290.25,560.19 296.85,564 304,564V636C294.67,642.67 285.33,649.33 276,656C276,656 276,656 276,656C285.33,662.67 294.67,669.33 304,676V712Q304,720 296,720H40Q32,720 32,712V376Q32,368 40,368Z"/>
             <text class="c-block-title" x="154" y="532" text-anchor="middle">生成されたロジック</text>
@@ -193,16 +195,16 @@
             <g class="c-part" data-part="2" data-x="304" data-y="656" data-width="400" data-height="96" data-bad="44" data-away="72" data-fit="0,20 -9.33,13.33 -18.67,6.67 -28,0 -28,0 -28,0 -28,0 -18.67,-6.67 -9.33,-13.33 0,-20" data-clash="0,28 -9.33,28 -18.67,28 -28,28 -28,9.33 -28,-9.33 -28,-28 -18.67,-28 -9.33,-28 0,-28" transform="translate(304 656)">
               <path class="c-body" d="M0,-48H392Q400,-48 400,-40V40Q400,48 392,48H0V20C-9.33,13.33 -18.67,6.67 -28,0C-28,0 -28,0 -28,0C-18.67,-6.67 -9.33,-13.33 0,-20Z"/>
               <path class="c-icon" d="M7,-8L-7,0L7,8Z" transform="translate(31 -17)"/>
-              <text class="c-label" x="46" y="-12">認証方法</text>
+              <text class="c-label" x="46" y="-12">認証方式</text>
               <text class="c-value" x="24" y="24">パスワード</text>
               <g class="c-switch" transform="translate(338 -22)"><rect x="-50" y="-15" width="100" height="30" rx="15"/><path d="M-34,-3h13l-4,-4M-21,3h-13l4,4"/><text x="9" y="5" text-anchor="middle">切り替え</text></g>
             </g>
             <path class="c-cross" data-cross="2" transform="translate(312 656)" d="M-5,-5L5,5M5,-5L-5,5"/>
           </svg>
-          <svg class="art art-narrow concept-art" viewBox="0 0 340 396" role="img" aria-label="標準仕様の要件を DSL のルールに対応付けて証明とモデル検査で検証し、生成されたロジックに、差し込み口と形の合うプラグインの部品を組み込む図。不変条件の例は、認可コードの使用は1回だけ">
+          <svg class="art art-narrow concept-art" viewBox="0 0 340 396" role="img" aria-label="標準仕様の要件を DSL の規則に対応付け、証明とモデル検査で検証する図。検証した規則から生成したロジックに、差し込み口と形の合うプラグインを組み込む。不変条件の例: 認可コードは1回だけ使用できる">
             <path class="c-zone" d="M12,0H328Q340,0 340,12V184Q340,196 328,196H104Q92,196 92,208V384Q92,396 80,396H12Q0,396 0,384V12Q0,0 12,0Z"/>
             <text class="c-band" x="12" y="16">標準仕様への準拠を検証する部分</text>
-            <text class="c-note" x="110" y="35" text-anchor="middle">要件をルールに対応付け</text>
+            <text class="c-note" x="110" y="35" text-anchor="middle">要件を規則に対応付け</text>
             <rect class="c-sheet" x="12" y="44" width="64" height="66" rx="4"/>
             <rect class="c-sheet" x="18" y="50" width="64" height="66" rx="4"/>
             <rect class="c-sheet" x="24" y="56" width="64" height="66" rx="4"/>
@@ -268,7 +270,7 @@
             <text class="c-caption" x="280" y="138" text-anchor="middle">検証</text>
             <g class="c-example">
               <rect class="c-pill" x="58" y="147" width="270" height="20" rx="10"/>
-              <text class="c-note" x="193" y="161" text-anchor="middle">不変条件の例: 認可コードの使用は1回だけ</text>
+              <text class="c-note" x="193" y="161" text-anchor="middle">不変条件の例: 認可コードは1回だけ使用できる</text>
             </g>
             <g class="c-feed">
               <path class="c-link" d="M325,80H329Q334,80 334,85V171Q334,176 329,176H55Q50,176 50,181V192" pathLength="1"/>
@@ -281,7 +283,7 @@
             <text class="c-block-title" x="46" y="237" text-anchor="middle">ロジック</text>
             <text class="c-block-sub" x="44" y="321" text-anchor="middle">各言語の</text>
             <text class="c-block-sub" x="44" y="336" text-anchor="middle">実装コード</text>
-            <text class="c-band" x="104" y="214">自由に構築する部分</text>
+            <text class="c-band" x="104" y="214">自由に選択できる部分</text>
             <g class="c-part" data-part="0" data-x="92" data-y="248" data-width="204" data-height="48" data-bad="28" data-away="44" data-fit="0,7 -5.33,8.67 -10.67,10.33 -16,12 -16,4 -16,-4 -16,-12 -10.67,-10.33 -5.33,-8.67 0,-7" data-clash="0,17 -5.33,17 -10.67,17 -16,17 -16,5.67 -16,-5.67 -16,-17 -10.67,-17 -5.33,-17 0,-17" transform="translate(92 248)">
               <path class="c-body" d="M0,-24H196Q204,-24 204,-16V16Q204,24 196,24H0V7C-5.33,8.67 -10.67,10.33 -16,12C-16,4 -16,-4 -16,-12C-10.67,-10.33 -5.33,-8.67 0,-7Z"/>
               <path class="c-icon" d="M7,-4L-7,-7V7L7,4Z" transform="translate(16 0) scale(0.8)"/>
@@ -307,7 +309,7 @@
           <div class="concept-switch" role="group" aria-label="プラグインの種類" hidden>
             <button type="button" class="control" data-switch="0"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-4L-7,-7V7L7,4Z"/></svg>データの保存</button>
             <button type="button" class="control" data-switch="1"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M4,-8A8,8 0 0 0 4,8Z"/></svg>画面</button>
-            <button type="button" class="control" data-switch="2"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-8L-7,0L7,8Z"/></svg>認証方法</button>
+            <button type="button" class="control" data-switch="2"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-8L-7,0L7,8Z"/></svg>認証方式</button>
           </div>
           <div class="concept-slots">
             <div class="concept-slot" data-slot>
@@ -329,12 +331,12 @@
               </div>
             </div>
             <div class="concept-slot" data-slot>
-              <p class="concept-name"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-8L-7,0L7,8Z"/></svg>認証方法</p>
+              <p class="concept-name"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-8L-7,0L7,8Z"/></svg>認証方式</p>
               <p class="concept-rule">守るべき制約: ユーザーを認証した時刻を渡す</p>
-              <div class="concept-options" role="group" aria-label="認証方法のプラグイン" hidden>
+              <div class="concept-options" role="group" aria-label="認証方式のプラグイン" hidden>
                 <button type="button" class="control" data-valid="true">パスワード</button>
                 <button type="button" class="control" data-valid="true">パスキー</button>
-                <button type="button" class="control" data-valid="false" data-lines="認証時刻を|渡さない処理">認証時刻を渡さない処理</button>
+                <button type="button" class="control" data-valid="false" data-lines="認証時刻を|渡さない実装">認証時刻を渡さない実装</button>
               </div>
             </div>
           </div>
@@ -342,16 +344,16 @@
           <figcaption id="concept-caption">saniwa-lean が目標とする構成</figcaption>
         </figure>
         <h3>DSL によるロジックの生成</h3>
-        <p>標準仕様の要件を DSL のルールとして定義し、各プログラミング言語のロジックを生成します。ルールには、根拠となる RFC の該当箇所を関連付けます。単一の DSL から生成することで、言語間の実装差異を防止します。</p>
+        <p>標準仕様の要件を DSL の規則として定義し、各プログラミング言語のロジックを生成します。規則には、根拠となる RFC の該当箇所を記載します。すべての言語のロジックを同じ DSL から生成するため、言語による動作の違いを防止できます。</p>
         <h3>証明とモデル検査による検証</h3>
-        <p>個々のバリデーションが正しい場合でも、並行操作や攻撃者の介入によって脆弱性が生じることがあります。DSL で定義したルールと状態遷移を対象に、Lean 4 の証明とモデル検査で不変条件を検証します。</p>
+        <p>個々の入力検証が正しくても、複数の操作が並行した場合や攻撃者が介入した場合に、脆弱性が生じることがあります。そのため、操作をどの順序で実行しても成り立つべき条件を、不変条件として定義します。DSL の規則と状態遷移が不変条件に違反しないことは、Lean 4 の証明とモデル検査で検証します。</p>
         <h3>プラグインによる拡張</h3>
-        <p>データベース、画面、認証方法は、プラグインとして組み込みます。プラグインが満たすべき制約は型で表現し、違反を実装段階で検出します。</p>
+        <p>データベース、画面、認証方式は、プラグインとして組み込みます。プラグインが満たすべき制約は型で表現します。そのため、開発者は制約への違反を型エラーとして実装中に発見できます。</p>
       </section>
 
       <section id="status">
         <h2>開発状況</h2>
-        <p>main ブランチには、規則、状態遷移、操作、イベント、不変条件を宣言する DSL の本体が含まれます。DSL の宣言から、Lean の定義と JSON の中間表現を生成します。中間表現は、イベントと条件付きの引数にまだ対応していません。OpenID Connect と OAuth のルール、モデル検査、各プログラミング言語のコード生成は未実装です。</p>
+        <p>main ブランチには、DSL の実装が含まれます。DSL では、規則、状態遷移、操作、イベント、不変条件を宣言できます。この宣言から、Lean の定義と JSON 形式の中間表現を生成します。中間表現は、イベントと条件付きの引数にまだ対応していません。OpenID Connect と OAuth の規則、モデル検査、各プログラミング言語のコード生成は未実装です。</p>
       </section>
 
       <section id="build">
@@ -361,9 +363,10 @@
 cd saniwa-lean
 lake build
 lake test</code></pre>
-        <p>テストは、図書館の貸出を題材とした小さなモデルで、Lean の定義と中間表現の計算結果が一致することを検証します。CI では、Lean の公式配布物の SHA-256 を検証した後に同じコマンドを実行します。</p>
+        <p>テストでは、図書館の貸出という小さな例を使用して、DSL の動作を確認します。具体的には、Lean の定義と中間表現から同じ計算結果が得られることを検証します。CI では、Lean の公式配布物の SHA-256 を検証した後に、同じコマンドを実行します。</p>
       </section>
 
+      <!-- shared:basics -->
       <section id="basics">
         <h2>OpenID Connect の基礎</h2>
         <p>OpenID Connect では、ログイン機能を利用するアプリケーションを「クライアント」と呼びます。クライアントはユーザーの認証を OpenID Provider に委任し、認証結果を受け取ります。標準的な処理フローは次のとおりです。</p>
@@ -396,7 +399,7 @@ lake test</code></pre>
                 <div class="after act1">
                   <div class="bubble at1">
                     <p class="bubble-title"><span class="no">1</span> ログインごとに乱数を生成</p>
-                    <p>state、nonce、code_verifier を推測できない値で生成し、ブラウザのセッションに紐づけて保存します。</p>
+                    <p>クライアントは、state、nonce、code_verifier を推測できない値で生成し、ブラウザのセッションに関連付けて保存します。</p>
                   </div>
                 </div>
               </li>
@@ -469,7 +472,7 @@ lake test</code></pre>
                 <div class="after act1">
                   <div class="bubble at1">
                     <p class="bubble-title"><span class="no">7</span> state と iss を検証</p>
-                    <p>state が保存した値と一致しない場合は、処理を中断します。攻撃者の認可コードを受け入れる CSRF 攻撃を防ぐためです。複数の OpenID Provider を利用する場合は、iss を確認してレスポンスの送信元の取り違えを防ぎます。</p>
+                    <p>state の値が、保存した値と一致しない場合は、処理を中断します。攻撃者の認可コードを受け入れる CSRF 攻撃を防ぐためです。複数の OpenID Provider を利用する場合は、iss を確認してレスポンスの送信元の取り違えを防ぎます。</p>
                   </div>
                 </div>
               </li>
@@ -487,7 +490,7 @@ lake test</code></pre>
                 <div class="after act1 act2">
                   <div class="bubble at2">
                     <p class="bubble-title"><span class="no">8</span> 認可コードと code_verifier を検証</p>
-                    <p>認可コードは有効期限を短く設定し、使用を1回に制限します。code_verifier のハッシュ値が code_challenge と一致することも確認します。認可コードが漏洩しても、code_verifier がなければトークンは取得できません。</p>
+                    <p>認可コードは有効期限を短く設定し、使用を1回に制限します。code_verifier のハッシュ値が code_challenge と一致することも確認します。認可コードが漏洩しても、code_verifier がなければトークンは取得できません。このように、認可コードと引き換えにトークンを発行する処理を「認可コードの交換」と呼びます。</p>
                   </div>
                 </div>
               </li>
@@ -500,7 +503,7 @@ lake test</code></pre>
                 <div class="after act1">
                   <div class="bubble at1">
                     <p class="bubble-title"><span class="no">9</span> ID Token を検証</p>
-                    <p>署名、iss、aud、exp を検証し、nonce が送信した値と一致することを確認します。検証が完了するまでは、ログイン済みとして扱いません。</p>
+                    <p>署名、iss、aud、exp を検証し、nonce の値が、送信した値と一致することを確認します。検証が完了するまでは、ログイン済みとして扱いません。</p>
                   </div>
                 </div>
               </li>
@@ -525,8 +528,8 @@ lake test</code></pre>
                 </div>
                 <div class="after act1">
                   <div class="bubble at1">
-                    <p class="bubble-title"><span class="no">11</span> sub を照合</p>
-                    <p>ID Token の sub と一致しない場合は、取得した情報を使用しません。</p>
+                    <p class="bubble-title"><span class="no">11</span> ID Token の sub と照合</p>
+                    <p>一致しない場合は、取得した情報を使用しません。</p>
                   </div>
                 </div>
               </li>
@@ -544,19 +547,21 @@ lake test</code></pre>
           <p class="visually-hidden" aria-live="polite" data-live></p>
         </figure>
       </section>
+      <!-- /shared:basics -->
 
+      <!-- shared:standards -->
       <section id="standards">
         <h2>関連する標準仕様</h2>
-        <p>OpenID Provider の開発に関連する主な標準仕様です。saniwa-lean の対応状況を示すものではありません。</p>
+        <p>OpenID Provider の開発に関連する主な標準仕様です。この一覧は、各仕様への対応状況を示すものではありません。</p>
         <dl class="items">
           <dt><a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a></dt>
           <dd>ログインの手順、ID Token、UserInfo を規定する仕様です。</dd>
           <dt><a href="https://openid.net/specs/openid-connect-discovery-1_0.html">OpenID Connect Discovery</a></dt>
           <dd>OpenID Provider の設定をクライアントに公開する仕様です。</dd>
           <dt><a href="https://www.rfc-editor.org/rfc/rfc6749.html">OAuth 2.0 (RFC 6749)</a></dt>
-          <dd>OpenID Connect の土台となる認可の仕様です。</dd>
+          <dd>OpenID Connect の基盤となる認可の仕様です。</dd>
           <dt><a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">OAuth 2.1 (Draft 18)</a></dt>
-          <dd>策定中の草案です。OAuth 2.0 の仕様と拡張を統合します。draft-ietf-oauth-v2-1-18 を参照しています。</dd>
+          <dd>OAuth 2.0 の仕様と拡張を統合する、策定中の草案です。draft-ietf-oauth-v2-1-18 を参照しています。</dd>
           <dt><a href="https://www.rfc-editor.org/rfc/rfc6750.html">アクセストークンの利用 (RFC 6750)</a></dt>
           <dd>アクセストークンを使って API を呼び出す方法の仕様です。</dd>
           <dt><a href="https://www.rfc-editor.org/rfc/rfc7636.html">PKCE (RFC 7636)</a></dt>
@@ -569,18 +574,19 @@ lake test</code></pre>
           <dd>OAuth 2.0 の最新のセキュリティ対策をまとめた文書です。</dd>
         </dl>
       </section>
+      <!-- /shared:standards -->
 
       <section id="related">
         <h2>関連プロジェクト</h2>
         <dl class="items">
           <dt><a href="/ja/lyren/">saniwa-lyren</a></dt>
-          <dd>saniwa-lyren は、Lyren の依存型を利用し、プラグインの実装も含めて標準仕様への準拠を検証するプロジェクトです。</dd>
+          <dd>saniwa-lyren は、プログラミング言語 Lyren を使用し、プラグインの実装も含めて標準仕様への準拠を検証するプロジェクトです。</dd>
         </dl>
       </section>
     </main>
   </div>
   <footer>
-    <p>TypeScript の DSL を使う <a href="https://github.com/iwasa-kosui/saniwa">以前の saniwa</a> は開発を終了しました。後継は saniwa-lean です。以前の saniwa を本番環境で利用することは推奨しません。</p>
+    <p>TypeScript の DSL を使用していた<a href="https://github.com/iwasa-kosui/saniwa">以前の saniwa</a> は、開発を終了しました。後継は saniwa-lean です。以前の saniwa を本番環境で利用することは推奨しません。</p>
   </footer>
 </body>
 </html>

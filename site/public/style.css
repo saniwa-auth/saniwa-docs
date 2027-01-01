@@ -557,6 +557,7 @@ figcaption {
   margin-left: 0.75em;
   color: var(--muted);
   font-weight: 400;
+  word-break: auto-phrase;
 }
 
 .sequence .step {
@@ -1630,6 +1631,12 @@ button[aria-disabled="true"] {
     margin-top: 0.25rem;
     font-size: 0.8rem;
     line-height: 1.6;
+  }
+}
+
+@container (max-width: 22rem) {
+  .concept-switch {
+    grid-template-columns: repeat(3, auto);
   }
 }
 

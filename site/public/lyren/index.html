@@ -44,6 +44,8 @@
           <li><a href="#mechanism">Verification</a></li>
           <li><a href="#limits">Outside the verification</a></li>
           <li><a href="#run">Running the verification</a></li>
+          <li><a href="#basics">OpenID Connect basics</a></li>
+          <li><a href="#standards">Related standards</a></li>
         </ol>
       </details>
     </nav>
@@ -58,15 +60,29 @@
 
       <section id="overview">
         <h2>Purpose</h2>
-        <p>The purpose of saniwa-lyren is to build an OpenID Provider that stays conformant to the standards whichever implementations are chosen.</p>
-        <p>Even when the core logic of an OpenID Provider is correct, errors in storage, authentication, or the user interface can violate the standards. For example, if another request is processed between checking and updating an authorization code, the same code is used twice.</p>
-        <p>saniwa-lyren defines the requirements of the standards as the types of plugins. An implementation that cannot be proved to meet them is rejected by the type checker and cannot be connected.</p>
+        <!-- shared:purpose -->
+        <p>The purpose of this project is to make it possible to build an OpenID Provider that combines conformance to the standards with freedom of implementation.</p>
+        <h3>Existing options</h3>
+        <dl class="items">
+          <dt>IDaaS</dt>
+          <dd>Identity as a Service provides authentication as a cloud service. The service constrains how you manage accounts and design screens.</dd>
+          <dt>Authorization servers such as Ory Hydra</dt>
+          <dd><a href="https://github.com/ory/hydra">Ory Hydra</a> is a server that handles the OAuth 2.0 and OpenID Connect protocols. It does not manage users or passwords, and it leaves login and consent to an application that you provide. You can design screens and account management freely. However, running it yourself requires a server and a database in addition to those of your application, and the protocol implementation stays separate from your application code.</dd>
+          <dt>In-house development</dt>
+          <dd>The infrastructure and the implementation can be part of your application. However, you must comply with more than ten RFCs and related specifications yourself.</dd>
+        </dl>
+        <p>Every option requires knowledge and experience of authentication. With Ory Hydra, for example, you remain responsible for handling login and consent, protecting forms against CSRF, and restricting access to the administrative API. Flaws in the implementation or configuration lead directly to unauthorized logins and data leaks.</p>
+        <!-- /shared:purpose -->
+        <h3>Approach of saniwa-lyren</h3>
+        <p>saniwa-lyren writes the requirements of the standards directly as rules in Lyren and defines the requirements for plugins as types. The logic generated from the rules is embedded in the application, so no separate authorization server needs to be operated. Developers are free to choose the database, the user interface, and other parts.</p>
         <p>saniwa-lyren shares the goal of verifying conformance to the standards with <a href="/">saniwa-lean</a>. saniwa-lean describes the rules in a DSL built on Lean 4. saniwa-lyren writes the rules directly in Lyren, without a DSL.</p>
       </section>
 
       <section id="concept">
         <h2>Concept</h2>
+        <p>Even when the core logic of an OpenID Provider is correct, errors in storage, authentication, or the user interface can violate the standards. For example, if another request is processed between checking and updating an authorization code, the same code is used twice.</p>
         <p>Whichever implementations are chosen, a plugin that violates the standards cannot be connected to the OpenID Provider. This is the concept of saniwa-lyren.</p>
+        <p>saniwa-lyren defines the requirements of the standards as the types of plugins. An implementation that cannot be proved to meet them is rejected by the type checker and cannot be connected.</p>
         <p>The figure shows the check performed before a plugin is connected to the OpenID Provider. Select an implementation to see whether it meets the requirements of the standards.</p>
         <figure class="plugin-check" aria-labelledby="plugin-check-caption">
           <div class="p-toolbar">
@@ -160,7 +176,7 @@
 
       <section id="rules">
         <h2>Proved rules</h2>
-        <p>The rules that plugins connect to are also proved in Lyren. Each operation is decided by the rules and changes the state of the code and its tokens. Remove a rule to see which property fails and a counterexample.</p>
+        <p>The rules that plugins connect to are also proved in Lyren. Each operation is decided by the rules and changes the state of the code and its tokens. Remove a rule to see which property fails and a counterexample. See <a href="#basics">OpenID Connect basics</a> for the whole flow.</p>
         <figure class="world" aria-labelledby="world-caption">
           <div class="w-toolbar">
             <button type="button" class="control w-play" hidden>Play the whole flow</button>
@@ -274,8 +290,8 @@
               <span>Code generation</span>
             </div>
             <ul class="w-targets">
-              <li class="w-target"><div class="w-block"><span class="w-name">TypeScript implementation</span><code class="w-result">code_issued</code></div></li>
               <li class="w-target"><div class="w-block"><span class="w-name">Rust, Blood</span><code class="w-result">code_issued</code></div></li>
+              <li class="w-target"><div class="w-block"><span class="w-name">TypeScript implementation</span><code class="w-result">code_issued</code></div></li>
               <li class="w-target w-provider"><div class="w-block"><span class="w-name">OpenID Provider</span><span class="w-sub">Lyren executable, for evaluation</span><code class="w-result">code_issued</code></div>
                 <ul class="w-plugs" aria-label="External components"><li>Clock</li><li>Random</li><li>Crypto</li><li>TLS</li><li>Storage</li></ul>
               </li>
@@ -308,7 +324,7 @@
         <h3>Proofs across operations</h3>
         <p>In addition to individual decisions, properties are proved for every order of operations. The proved properties hold under both settings.</p>
         <h3>Generated and running implementations</h3>
-        <p>Implementations in TypeScript, Rust, and Blood are generated from the rules, and the Lyren type checker verifies that they return the same results. The OpenID Provider for evaluation uses external components for the clock, randomness, cryptography, TLS, and storage.</p>
+        <p>Implementations in Rust, Blood, and TypeScript are generated from the rules, and the Lyren type checker verifies that they return the same results. The OpenID Provider for evaluation uses external components for the clock, randomness, cryptography, TLS, and storage.</p>
         <p>Generating implementations in Go and Java is planned as future work.</p>
       </section>
 
@@ -369,10 +385,220 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
         </div>
         <p>The script prints <code>OK</code> when every check succeeds.</p>
       </section>
+
+      <!-- shared:basics -->
+      <section id="basics">
+        <h2>OpenID Connect basics</h2>
+        <p>In OpenID Connect, an application that uses the login feature is called a client. The client delegates user authentication to an OpenID Provider and receives the result. The standard flow is as follows.</p>
+        <p>Two kinds of tokens are issued. The ID Token is a signed token that contains the user identifier and the time of authentication. The access token authorizes requests for user information from an API.</p>
+        <figure class="sequence" aria-labelledby="sequence-caption">
+          <figcaption id="sequence-caption">Authorization code flow</figcaption>
+          <div class="seq-controls" hidden>
+            <button type="button" class="control" data-action="play">Play</button>
+            <button type="button" class="control" data-action="prev">Prev</button>
+            <button type="button" class="control" data-action="next">Next</button>
+            <button type="button" class="control" data-action="overview">All</button>
+            <span class="seq-progress"><span class="seq-count"></span><span class="seq-bar" aria-hidden="true"><span></span></span></span>
+          </div>
+          <div class="parties" aria-hidden="true">
+            <span>Browser</span>
+            <span>Client</span>
+            <span>OpenID Provider</span>
+          </div>
+          <div class="seq-board">
+            <div class="lifelines" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="phase">
+              <p class="phase-name">Authorization request</p>
+              <ol>
+              <li class="step span01">
+                <div class="msg">
+                  <p class="route">Browser → Client</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">1</span> Start login</span></span>
+                  <span class="arrow" aria-hidden="true"></span>
+                </div>
+                <div class="after act1">
+                  <div class="bubble at1">
+                    <p class="bubble-title"><span class="no">1</span> Generate random values for each login</p>
+                    <p>Generate unguessable values for state, nonce and code_verifier, and store them bound to the user&#39;s browser session.</p>
+                  </div>
+                </div>
+              </li>
+              <li class="step span01">
+                <div class="msg act1">
+                  <p class="route">Client → Browser</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">2</span> Redirect to the authorization endpoint</span><span class="msg-params"><span>client_id</span> <span>redirect_uri</span> <span>scope</span> <span>state</span> <span>nonce</span> <span>code_challenge</span></span></span>
+                  <span class="arrow back reply" aria-hidden="true"></span>
+                </div>
+                <div class="after"></div>
+              </li>
+              <li class="step span02">
+                <div class="msg">
+                  <p class="route">Browser → OpenID Provider</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">3</span> Authorization request</span></span>
+                  <span class="arrow" aria-hidden="true"></span>
+                </div>
+                <div class="after act2">
+                  <div class="bubble at2">
+                    <p class="bubble-title"><span class="no">3</span> Match redirect_uri exactly</p>
+                    <p>Compare it with the registered value. The only exception is the port number of a loopback address for native apps. If it does not match, show an error page without redirecting. This prevents the authorization code from being sent to an attacker&#39;s URL.</p>
+                  </div>
+                </div>
+              </li>
+              </ol>
+            </div>
+            <div class="phase">
+              <p class="phase-name">User authentication and consent</p>
+              <ol>
+              <li class="step span02">
+                <div class="msg act2">
+                  <p class="route">OpenID Provider → Browser</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">4</span> Login and consent screens</span></span>
+                  <span class="arrow back reply" aria-hidden="true"></span>
+                </div>
+                <div class="after">
+                  <div class="bubble at2">
+                    <p class="bubble-title"><span class="no">4</span> Protect the screens</p>
+                    <p>The login and consent screens need protection against CSRF and clickjacking.</p>
+                  </div>
+                </div>
+              </li>
+              <li class="step span02">
+                <div class="msg">
+                  <p class="route">Browser → OpenID Provider</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">5</span> Submit credentials and consent</span></span>
+                  <span class="arrow" aria-hidden="true"></span>
+                </div>
+                <div class="after act2"></div>
+              </li>
+              </ol>
+            </div>
+            <div class="phase">
+              <p class="phase-name">Authorization response</p>
+              <ol>
+              <li class="step span02">
+                <div class="msg act2">
+                  <p class="route">OpenID Provider → Browser</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">6</span> Redirect to redirect_uri</span><span class="msg-params"><span>code</span> <span>state</span> <span>iss</span></span></span>
+                  <span class="arrow back reply" aria-hidden="true"></span>
+                </div>
+                <div class="after"></div>
+              </li>
+              <li class="step span01">
+                <div class="msg">
+                  <p class="route">Browser → Client</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">7</span> Authorization response</span><span class="msg-params"><span>code</span> <span>state</span> <span>iss</span></span></span>
+                  <span class="arrow" aria-hidden="true"></span>
+                </div>
+                <div class="after act1">
+                  <div class="bubble at1">
+                    <p class="bubble-title"><span class="no">7</span> Verify state and iss</p>
+                    <p>Stop if state differs from the stored value. This prevents a CSRF attack that makes the client accept an attacker&#39;s authorization code. A client that uses several OpenID Providers also checks iss to avoid confusing the sender of the response.</p>
+                  </div>
+                </div>
+              </li>
+              </ol>
+            </div>
+            <div class="phase">
+              <p class="phase-name">Token retrieval <span class="phase-sub">Server to server, not through the browser</span></p>
+              <ol>
+              <li class="step span12">
+                <div class="msg act1">
+                  <p class="route">Client → OpenID Provider</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">8</span> Token request</span><span class="msg-params"><span>code</span> <span>code_verifier</span> <span>redirect_uri</span></span></span>
+                  <span class="arrow" aria-hidden="true"></span>
+                </div>
+                <div class="after act1 act2">
+                  <div class="bubble at2">
+                    <p class="bubble-title"><span class="no">8</span> Verify the code and code_verifier</p>
+                    <p>Give the authorization code a short lifetime and allow it to be used only once. Also check that the hash of code_verifier matches code_challenge. A leaked authorization code cannot be exchanged for tokens without code_verifier. Issuing tokens in return for an authorization code in this way is called an authorization code exchange.</p>
+                  </div>
+                </div>
+              </li>
+              <li class="step span12">
+                <div class="msg act1 act2">
+                  <p class="route">OpenID Provider → Client</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">9</span> Token response</span><span class="msg-params"><span>id_token</span> <span>access_token</span></span></span>
+                  <span class="arrow back reply" aria-hidden="true"></span>
+                </div>
+                <div class="after act1">
+                  <div class="bubble at1">
+                    <p class="bubble-title"><span class="no">9</span> Verify the ID Token</p>
+                    <p>Verify the signature, iss, aud and exp, and check that nonce matches the value that was sent. Do not treat the user as logged in until the verification is complete.</p>
+                  </div>
+                </div>
+              </li>
+              </ol>
+            </div>
+            <div class="phase">
+              <p class="phase-name">User information retrieval</p>
+              <ol>
+              <li class="step span12">
+                <div class="msg act1">
+                  <p class="route">Client → OpenID Provider</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">10</span> UserInfo request</span><span class="msg-params"><span>access_token</span></span></span>
+                  <span class="arrow" aria-hidden="true"></span>
+                </div>
+                <div class="after act1 act2"></div>
+              </li>
+              <li class="step span12">
+                <div class="msg act1 act2">
+                  <p class="route">OpenID Provider → Client</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">11</span> User information</span><span class="msg-params"><span>sub</span> <span>etc.</span></span></span>
+                  <span class="arrow back reply" aria-hidden="true"></span>
+                </div>
+                <div class="after act1">
+                  <div class="bubble at1">
+                    <p class="bubble-title"><span class="no">11</span> Compare sub</p>
+                    <p>Do not use the information if sub differs from the one in the ID Token.</p>
+                  </div>
+                </div>
+              </li>
+              <li class="step span01">
+                <div class="msg act1">
+                  <p class="route">Client → Browser</p>
+                  <span class="msg-label"><span class="msg-name"><span class="no">12</span> Login complete</span></span>
+                  <span class="arrow back reply" aria-hidden="true"></span>
+                </div>
+                <div class="after"></div>
+              </li>
+              </ol>
+            </div>
+          </div>
+          <p class="visually-hidden" aria-live="polite" data-live></p>
+        </figure>
+      </section>
+      <!-- /shared:basics -->
+
+      <!-- shared:standards -->
+      <section id="standards">
+        <h2>Related standards</h2>
+        <p>These are the main standards related to developing an OpenID Provider. The list does not indicate which of them are supported.</p>
+        <dl class="items">
+          <dt><a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a></dt>
+          <dd>Defines the login flow, the ID Token and UserInfo.</dd>
+          <dt><a href="https://openid.net/specs/openid-connect-discovery-1_0.html">OpenID Connect Discovery</a></dt>
+          <dd>Defines how an OpenID Provider publishes its configuration to clients.</dd>
+          <dt><a href="https://www.rfc-editor.org/rfc/rfc6749.html">OAuth 2.0 (RFC 6749)</a></dt>
+          <dd>Defines the authorization framework on which OpenID Connect is built.</dd>
+          <dt><a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">OAuth 2.1 (Draft 18)</a></dt>
+          <dd>This is a draft in progress. It consolidates OAuth 2.0 and its extensions. This site refers to draft-ietf-oauth-v2-1-18.</dd>
+          <dt><a href="https://www.rfc-editor.org/rfc/rfc6750.html">Bearer token usage (RFC 6750)</a></dt>
+          <dd>Defines how to call an API with an access token.</dd>
+          <dt><a href="https://www.rfc-editor.org/rfc/rfc7636.html">PKCE (RFC 7636)</a></dt>
+          <dd>Prevents the misuse of leaked authorization codes.</dd>
+          <dt><a href="https://www.rfc-editor.org/rfc/rfc8252.html">Native apps (RFC 8252)</a></dt>
+          <dd>Best practices for mobile and desktop applications.</dd>
+          <dt><a href="https://www.rfc-editor.org/rfc/rfc9207.html">Issuer identification (RFC 9207)</a></dt>
+          <dd>Identifies the sender of an authorization response to prevent mix-ups.</dd>
+          <dt><a href="https://www.rfc-editor.org/rfc/rfc9700.html">Security best practices (RFC 9700)</a></dt>
+          <dd>Describes the current best security practices for OAuth 2.0.</dd>
+        </dl>
+      </section>
+      <!-- /shared:standards -->
     </main>
   </div>
   <footer>
-    <p>For the terms and the authorization code flow, see <a href="/#basics">OpenID Connect basics</a> in the saniwa-lean documentation.</p>
+    <p>Other edition: <a href="/">saniwa-lean</a></p>
   </footer>
 </body>
 </html>

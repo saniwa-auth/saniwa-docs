@@ -12,7 +12,7 @@ Development of the original [saniwa](https://github.com/iwasa-kosui/saniwa) has 
 
 ## Translations
 
-The Japanese and English pages are separate HTML files. Update both in the same pull request. The tests compare their element ids, code excerpts and commands.
+The Japanese and English pages are separate HTML files. Update both in the same pull request. The tests compare their element ids, code excerpts and commands. The blocks between `<!-- shared:name -->` and `<!-- /shared:name -->` comments appear in both the saniwa-lean and saniwa-lyren pages, so edit them on both pages at the same time.
 
 ## Origin
 
