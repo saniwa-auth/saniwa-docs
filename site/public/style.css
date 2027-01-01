@@ -172,6 +172,10 @@ code {
   font-weight: 600;
 }
 
+.site-name img {
+  border-radius: 6px;
+}
+
 .site-header .site-name {
   color: var(--text);
   font-size: 1.05rem;
