@@ -3277,6 +3277,24 @@ button[aria-disabled="true"] {
   stroke-width: 1.5;
 }
 
+.v-own {
+  stroke-dasharray: 5 4;
+}
+
+.v-run {
+  fill: var(--soft);
+  stroke: var(--accent);
+}
+
+.v-vendor {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.checks .v-on {
+  fill: var(--bg);
+}
+
 .v-arrow,
 .v-tick {
   fill: none;
