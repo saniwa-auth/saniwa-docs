@@ -340,14 +340,46 @@
 
       <section id="mechanism">
         <h2>Verification</h2>
-        <p>Verification covers the type checking of plugins, the properties of the rules, and the agreement of the implementations.</p>
+        <p>The following figure shows the structure of the verification.</p>
+        <figure class="checks" aria-labelledby="checks-caption">
+          <div class="v-map">
+            <div class="v-group">
+              <p class="v-base">Plugin requirements<span class="v-sub">Defined as types</span></p>
+              <ul class="v-lanes" aria-label="Verification based on the plugin requirements">
+                <li class="v-lane">
+                  <p class="v-name">Type checking of plugins</p>
+                  <p>Proof that the implementation meets the requirements</p>
+                </li>
+              </ul>
+            </div>
+            <div class="v-group">
+              <p class="v-base">Rules for proofs<span class="v-sub">Describe the requirements of the standards</span></p>
+              <ul class="v-lanes" aria-label="Verification based on the rules for proofs">
+                <li class="v-lane">
+                  <p class="v-name">Properties of the rules</p>
+                  <p>Proof that the invariants hold after every operation</p>
+                </li>
+                <li class="v-lane">
+                  <p class="v-name">Agreement of the implementations</p>
+                  <ul class="v-rows">
+                    <li><span class="v-item">Rules read by the generator</span><span class="v-scope"><svg viewBox="0 0 48 8" aria-hidden="true"><rect width="48" height="8" rx="2"/></svg>Every input</span></li>
+                    <li><span class="v-item">Function that accepts or rejects a request<span class="v-sub">Generated and handwritten implementations</span></span><span class="v-scope"><svg viewBox="0 0 48 8" aria-hidden="true"><rect width="48" height="8" rx="2"/></svg>Every input</span></li>
+                    <li><span class="v-item">Responses, events, and state updates<span class="v-sub">Generated implementations</span></span><span class="v-scope"><svg viewBox="0 0 48 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/><circle cx="17" cy="4" r="3"/><circle cx="31" cy="4" r="3"/><circle cx="44" cy="4" r="3"/></svg>Representative inputs</span></li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <p class="v-checker">Lyren type checker<span class="v-sub">Checks the proofs and the comparison results</span></p>
+          </div>
+          <figcaption id="checks-caption">Structure of the verification. The plugin requirements are defined independently of the rules for proofs.</figcaption>
+        </figure>
         <h3>Type checking of plugins</h3>
-        <p>For each plugin, the type checker verifies the proofs that it meets the requirements. Tests also confirm that the type checker rejects every implementation prepared to violate them.</p>
+        <p>Implementations that violate the requirements are prepared for testing, and tests confirm that the type checker rejects all of them.</p>
         <h3>Properties of the rules</h3>
-        <p>Induction proves that the invariants hold in every state reachable from the initial state. Mutation tests also confirm that the corresponding proof fails when a rule is broken.</p>
+        <p>Invariants are conditions that must always hold, and they are proved by induction. Mutation tests also change the rules to incorrect ones and confirm that the corresponding proof fails. These tests show that the proofs can detect errors in the rules.</p>
         <h3>Agreement of the implementations</h3>
-        <p>In Lyren, the <code>dependent</code> dialect for proofs and the <code>full</code> dialect for execution cannot share modules, so execution needs an implementation separate from the rules used for the proofs. To detect differences between the two, each implementation outputs its results as a table, and the type checker compares the table with the results of the rules.</p>
-        <p>The decision to accept or reject a request is verified to agree with the rules for every input. The responses, events, and state updates of the generated implementations are run on representative inputs and verified to match the results of the rules. This verification does not guarantee agreement on other inputs.</p>
+        <p>In Lyren, the <code>dependent</code> dialect for proofs and the <code>full</code> dialect for execution cannot share modules, so execution needs an implementation separate from the rules used for the proofs. To detect differences between the two, each implementation outputs its results as a table, which is compared with the results of the rules.</p>
+        <p>When an implementation is generated from the rules, the rules read by the generator are written back to Lyren and proved equal to the original rules. This proof does not cover identifier comparison, time comparison, or map updates, which are compared on representative inputs instead. The comparison on representative inputs does not guarantee agreement on other inputs.</p>
       </section>
 
       <section id="limits">

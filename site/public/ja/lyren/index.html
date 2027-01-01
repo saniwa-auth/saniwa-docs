@@ -342,14 +342,46 @@
 
       <section id="mechanism">
         <h2>検証方式</h2>
-        <p>検証では、プラグインの型検査、規則の性質の証明、実装と規則の照合を行います。</p>
+        <p>検証の構成を次の図に示します。</p>
+        <figure class="checks" aria-labelledby="checks-caption">
+          <div class="v-map">
+            <div class="v-group">
+              <p class="v-base">プラグインの要件<span class="v-sub">型として定義</span></p>
+              <ul class="v-lanes" aria-label="プラグインの要件に基づく検証">
+                <li class="v-lane">
+                  <p class="v-name">プラグインの型検査</p>
+                  <p>実装が要件を満たすことの証明</p>
+                </li>
+              </ul>
+            </div>
+            <div class="v-group">
+              <p class="v-base">証明用の規則<span class="v-sub">標準仕様の要件を記述</span></p>
+              <ul class="v-lanes" aria-label="証明用の規則に基づく検証">
+                <li class="v-lane">
+                  <p class="v-name">規則の性質の証明</p>
+                  <p>どの操作の後でも不変条件が成り立つことの証明</p>
+                </li>
+                <li class="v-lane">
+                  <p class="v-name">実装と規則の照合</p>
+                  <ul class="v-rows">
+                    <li><span class="v-item">生成器が読み取った規則</span><span class="v-scope"><svg viewBox="0 0 48 8" aria-hidden="true"><rect width="48" height="8" rx="2"/></svg>すべての入力</span></li>
+                    <li><span class="v-item">リクエストの可否を判定する関数<span class="v-sub">生成した実装、手書きの実装</span></span><span class="v-scope"><svg viewBox="0 0 48 8" aria-hidden="true"><rect width="48" height="8" rx="2"/></svg>すべての入力</span></li>
+                    <li><span class="v-item">返答、イベント、状態の更新<span class="v-sub">生成した実装</span></span><span class="v-scope"><svg viewBox="0 0 48 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/><circle cx="17" cy="4" r="3"/><circle cx="31" cy="4" r="3"/><circle cx="44" cy="4" r="3"/></svg>代表的な入力</span></li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <p class="v-checker">Lyren の型検査器<span class="v-sub">証明と照合の結果を検査</span></p>
+          </div>
+          <figcaption id="checks-caption">検証の構成。プラグインの要件は、証明用の規則とは独立に定義します。</figcaption>
+        </figure>
         <h3>プラグインの型検査</h3>
-        <p>型検査器は、プラグインの実装ごとに、要件を満たすことの証明を検査します。また、要件に違反する実装をテスト用に用意し、型検査器がそのすべてを拒否することを確認します。</p>
+        <p>要件に違反する実装をテスト用に用意し、型検査器がそのすべてを拒否することを確認します。</p>
         <h3>規則の性質の証明</h3>
-        <p>常に成り立つべき条件を不変条件として定義し、どの操作を実行した後でも不変条件が成り立つことを帰納法で証明します。また、規則を意図的に誤った内容に変更し、該当する証明が失敗することを確認します。このミューテーションテストにより、規則の誤りを証明で検出できることを確認します。</p>
+        <p>不変条件は、常に成り立つべき条件です。不変条件が成り立つことは、帰納法で証明します。また、規則を意図的に誤った内容に変更し、該当する証明が失敗することを確認します。このミューテーションテストにより、規則の誤りを証明で検出できることを確認します。</p>
         <h3>実装と規則の照合</h3>
-        <p>証明用の方言 <code>dependent</code> と実行用の方言 <code>full</code> は、モジュールを共有できません。そのため、証明用の規則とは別に、実行用の実装が必要です。両者の違いを検出するため、実装の実行結果を一覧として出力し、型検査器で証明用の規則の結果と比較します。</p>
-        <p>リクエストの可否の判定は、すべての入力について規則と一致することを検証します。生成した実装の返答、イベント、状態の更新は、代表的な入力で実行し、規則と同じ結果になることを検証します。この検証は、代表的な入力以外での一致を保証するものではありません。</p>
+        <p>証明用の方言 <code>dependent</code> と実行用の方言 <code>full</code> は、モジュールを共有できません。そのため、証明用の規則とは別に、実行用の実装が必要です。両者の違いを検出するため、実装の実行結果を一覧として出力し、規則の結果と比較します。</p>
+        <p>規則から実装を生成するときは、生成器が読み取った規則を Lyren に書き戻し、元の規則と等しいことを証明します。識別子の比較、時刻の比較、対応表の更新は、この証明の対象に含まれないため、代表的な入力で照合します。代表的な入力での照合は、それ以外の入力での一致を保証するものではありません。</p>
       </section>
 
       <section id="limits">
