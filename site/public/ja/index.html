@@ -75,7 +75,7 @@
 
       <section id="concept">
         <h2>コンセプト</h2>
-        <p>saniwa-lean は、次の構成を目標としています。図に示す機能はいずれも未実装です。</p>
+        <p>saniwa-lean は、次の構成を目標としています。図のうち、標準仕様のルール、コード生成、プラグインは未実装です。</p>
         <figure class="concept" aria-labelledby="concept-caption">
           <div class="concept-toolbar">
             <button type="button" class="control concept-play" hidden>検証の流れを再生</button>
@@ -351,7 +351,7 @@
 
       <section id="status">
         <h2>開発状況</h2>
-        <p>main ブランチに含まれるのは、ビルド環境、テスト、CI の設定です。DSL と標準仕様のルールは未実装です。</p>
+        <p>main ブランチには、規則、状態遷移、操作、イベント、不変条件を宣言する DSL の本体が含まれます。DSL の宣言から、Lean の定義と JSON の中間表現を生成します。OpenID Connect と OAuth のルール、各プログラミング言語のコード生成は未実装です。</p>
       </section>
 
       <section id="build">
@@ -361,7 +361,7 @@
 cd saniwa-lean
 lake build
 lake test</code></pre>
-        <p>現在のテストは、Lean のバージョンとライブラリの読み込みを検証します。CI では、Lean の公式配布物の SHA-256 を検証した後に同じコマンドを実行します。</p>
+        <p>テストは、図書館の貸出を題材とした小さなモデルで、Lean の定義と中間表現の計算結果が一致することを検証します。CI では、Lean の公式配布物の SHA-256 を検証した後に同じコマンドを実行します。</p>
       </section>
 
       <section id="basics">

@@ -12,7 +12,7 @@ import {
   World,
 } from "../site/public/world-state.js";
 
-const settings = ["reject_only", "revoke_tokens"] as const;
+const settings = ["oauth_2_1", "oauth_2_0"] as const;
 const broken = [
   { removed: "client", property: "stranger", length: 2 },
   { removed: "used", property: "once", length: 3 },
@@ -45,6 +45,21 @@ describe.each(settings)("設定 %s", (setting) => {
     expect(statuses(setting, ["issue", "exchange", "exchange"])).toEqual(["revoked"]);
   });
 
+  it("別のクライアントが使用済みのコードを提示しても、トークンは有効のまま残る", () => {
+    expect(statuses(setting, ["issue", "exchange", "exchange_other"])).toEqual(["active"]);
+  });
+
+  it("再提示の後に有効なトークンが残ると、revoked が破れる", () => {
+    const replayed = run(World.rules(setting), ["issue", "exchange", "exchange"]);
+    const later = World.step(World.rules(setting, "used"), replayed.at(-1)!.after, "exchange");
+    const steps = [...replayed, later];
+    expect(later.decision).toBe("redeem");
+    expect(properties.revoked(replayed)).toBe(true);
+    expect(properties.revoked(steps)).toBe(false);
+    expect(violation(steps, "revoked")).toBe(steps.length - 1);
+    expect(offenders(steps, "revoked")).toEqual([2]);
+  });
+
   it("clock が expiresAt に達したコードは期限切れになる", () => {
     const steps = run(World.rules(setting), ["issue", "pass_time", "pass_time", "exchange"]);
     const last = steps.at(-1);
@@ -54,15 +69,17 @@ describe.each(settings)("設定 %s", (setting) => {
   });
 });
 
-describe("使用済みのコードを別のクライアントが提示した場合", () => {
-  const commands = ["issue", "exchange", "exchange_other"];
-
-  it("reject_only ではトークンが有効のまま残る", () => {
-    expect(statuses("reject_only", commands)).toEqual(["active"]);
+describe("クライアントの設定", () => {
+  it("同じ操作列の判定と状態は、どちらの設定でも一致する", () => {
+    const commands = ["exchange", "issue", "exchange_other", "exchange", "exchange_other", "exchange", "pass_time", "pass_time"];
+    for (const removed of [null, ...ruleNames]) {
+      expect(run(World.rules("oauth_2_0", removed), commands)).toEqual(run(World.rules("oauth_2_1", removed), commands));
+    }
   });
 
-  it("revoke_tokens ではトークンが失効する", () => {
-    expect(statuses("revoke_tokens", commands)).toEqual(["revoked"]);
+  it("redirect_uri と PKCE の要件を返す", () => {
+    expect(World.requirements("oauth_2_1")).toEqual({ redirectUri: "optional", pkce: "required" });
+    expect(World.requirements("oauth_2_0")).toEqual({ redirectUri: "required", pkce: "conditional" });
   });
 });
 
@@ -76,12 +93,22 @@ describe("step", () => {
 
   it("外した規則の関門は open になる", () => {
     for (const removed of ruleNames) {
-      expect(World.trace(World.rules("reject_only", removed), null)[removed]).toBe("open");
+      expect(World.trace(World.rules("oauth_2_1", removed), null)[removed]).toBe("open");
     }
   });
 
+  it("値の関門は、発行先の関門を通った交換の要求で passed になる", () => {
+    const rules = World.rules();
+    const values = (commands: readonly string[]) => World.trace(rules, run(rules, commands).at(-1) ?? null).values;
+    expect(values(["issue", "exchange"])).toBe("passed");
+    expect(values(["issue", "exchange", "exchange"])).toBe("passed");
+    expect(values(["issue", "exchange_other"])).toBe("idle");
+    expect(values(["issue"])).toBe("idle");
+    expect(World.trace(rules, null).values).toBe("idle");
+  });
+
   it("違反したトークンだけを指す", () => {
-    const steps = run(World.rules("reject_only", "used"), ["issue", "exchange", "exchange"]);
+    const steps = run(World.rules("oauth_2_1", "used"), ["issue", "exchange", "exchange"]);
     expect(offenders(steps, "once")).toEqual([2]);
     expect(offenders(steps, "revoked")).toEqual([]);
   });
@@ -89,7 +116,7 @@ describe("step", () => {
 
 describe("Session", () => {
   it("初期状態は、コードを発行した直後になる", () => {
-    expect(Session.initial()).toEqual({ commands: ["issue"], position: 1, setting: "reject_only", removed: null });
+    expect(Session.initial()).toEqual({ commands: ["issue"], position: 1, setting: "oauth_2_1", removed: null });
   });
 
   it("戻った状態から操作すると、以降を捨てて続ける", () => {
@@ -113,10 +140,10 @@ describe("Session", () => {
     expect(Session.toggle(used, "used").removed).toBeNull();
   });
 
-  it("設定を変えると、同じ操作列の結果が計算し直される", () => {
+  it("設定を変えても、同じ操作列の判定は変わらない", () => {
     const session = ["exchange", "exchange_other"].reduce(Session.perform, Session.initial());
-    const changed = Session.configure(session, "revoke_tokens");
-    expect(Session.steps(session).at(-1)?.decision).toBe("reject_grant");
-    expect(Session.steps(changed).at(-1)?.decision).toBe("report_replay");
+    const changed = Session.configure(session, "oauth_2_0");
+    expect(changed.setting).toBe("oauth_2_0");
+    expect(Session.steps(changed)).toEqual(Session.steps(session));
   });
 });

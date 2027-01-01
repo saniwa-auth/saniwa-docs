@@ -1984,10 +1984,30 @@ button[aria-disabled="true"] {
   color: var(--bad);
 }
 
-.w-also {
-  display: block;
+.world .w-values .w-rule {
+  grid-column: 2 / -1;
+  padding-block: 0.25rem;
+}
+
+.w-needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+}
+
+.w-need {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
   color: var(--muted);
   font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.w-need.is-fresh {
+  animation: w-fresh 600ms ease-out;
 }
 
 .w-boom {
@@ -2878,7 +2898,7 @@ button[aria-disabled="true"] {
   }
 
   .world .w-effects {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
   }
 }

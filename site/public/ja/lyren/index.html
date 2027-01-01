@@ -174,12 +174,12 @@
                 <g class="w-doc"><rect x="37" y="61" width="178" height="66" rx="5"/><text x="47" y="78">OpenID Connect Core 1.0</text><path d="M47,92H190M47,103H164M47,114H178"/></g>
               </svg>
               <div class="w-setting">
-                <p class="w-heading" id="world-setting-label">使用済みのコードを別のクライアントが提示したとき</p>
+                <p class="w-heading" id="world-setting-label">クライアントの設定</p>
                 <div class="w-segments" role="group" aria-labelledby="world-setting-label" hidden>
-                  <button type="button" class="control" data-setting="reject_only" aria-pressed="true">拒否だけ</button>
-                  <button type="button" class="control" data-setting="revoke_tokens" aria-pressed="false">トークンも失効</button>
+                  <button type="button" class="control" data-setting="oauth_2_1" aria-pressed="true">OAuth 2.1</button>
+                  <button type="button" class="control" data-setting="oauth_2_0" aria-pressed="false">OAuth 2.0</button>
                 </div>
-                <p class="w-static">拒否だけ</p>
+                <p class="w-static">OAuth 2.1</p>
               </div>
             </div>
             <svg class="w-in" viewBox="0 0 1000 36" preserveAspectRatio="none" aria-hidden="true"><path class="w-in-wide" d="M250,0C250,24 420,12 420,36M750,0C750,24 580,12 580,36"/><path class="w-in-narrow" d="M500,0V36"/></svg>
@@ -189,9 +189,13 @@
               <li class="w-entry"><span class="w-mark" aria-hidden="true"><i class="w-request"></i></span><span class="w-rule">交換の要求</span></li>
               <li class="w-gate" data-gate="client" data-state="idle">
                 <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
-                <span class="w-rule"><span class="w-rule-name">発行先のクライアントか</span><span class="w-also" hidden>使用済みのコードはトークンも失効</span></span>
+                <span class="w-rule"><span class="w-rule-name">発行先のクライアントか</span></span>
                 <span class="w-chip" data-out="client">拒否</span>
                 <button type="button" class="w-toggle" data-rule="client" aria-pressed="false" aria-label="規則を外す: 発行先のクライアントか" hidden><svg viewBox="-10 -10 20 20" aria-hidden="true"><path class="w-minus" d="M-5,0H5"/><path class="w-plus" d="M-5,0H5M0,-5V5"/></svg></button>
+              </li>
+              <li class="w-gate w-values" data-gate="values" data-state="idle">
+                <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
+                <span class="w-rule"><span class="w-rule-name">要求の値が一致するか</span><span class="w-needs" data-when="oauth_2_1"><span class="w-need">redirect_uri 省略可</span><span class="w-need">PKCE 必須</span></span><span class="w-needs" data-when="oauth_2_0" hidden><span class="w-need">redirect_uri 必須</span><span class="w-need">PKCE 条件付きで省略可</span></span></span>
               </li>
               <li class="w-gate" data-gate="used" data-state="idle">
                 <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
@@ -282,25 +286,26 @@
               <button type="button" class="control w-restart">最初から</button>
             </div>
             <p class="w-message" aria-live="polite" hidden></p>
-          <dl class="w-effects" data-effects="reject_only">
-            <div><dt>利用者</dt><dd>ログイン状態が維持されます。</dd></div>
-            <div><dt>正規のクライアント</dt><dd>トークンを使い続けられますが、コードの漏えいには気付きません。</dd></div>
-            <div><dt>第三者</dt><dd>トークンを取得できず、正規のトークンも失効させられません。</dd></div>
+          <dl class="w-effects" data-when="oauth_2_1">
+            <div><dt><code>redirect_uri</code></dt><dd>トークンリクエストで省略できます。</dd></div>
+            <div><dt>PKCE</dt><dd>すべてのクライアントに必要です。</dd></div>
           </dl>
-          <dl class="w-effects" data-effects="revoke_tokens" hidden>
-            <div><dt>利用者</dt><dd>再度ログインが必要になる場合があります。</dd></div>
-            <div><dt>正規のクライアント</dt><dd>トークンが失効し、認可要求からやり直します。</dd></div>
-            <div><dt>第三者</dt><dd>トークンは取得できませんが、正規のトークンを失効させることができます。</dd></div>
+          <dl class="w-effects" data-when="oauth_2_0" hidden>
+            <div><dt><code>redirect_uri</code></dt><dd>トークンリクエストに必要です。</dd></div>
+            <div><dt>PKCE</dt><dd>機密クライアントは、nonce を使用する場合に省略できます。</dd></div>
           </dl>
           </div>
           <figcaption id="world-caption">saniwa-lyren の構成。図は規則をブラウザ上で再現したもので、反例は4回以内の操作から探索します。</figcaption>
         </figure>
         <h3>規則を正本とする構成</h3>
-        <p>標準仕様の要件を、状態、操作、判定として Lyren で記述します。標準仕様が複数の挙動を認める箇所は設定として定義し、選択による影響も記述します。</p>
+        <p>標準仕様の要件を、状態、操作、判定として Lyren で記述します。標準仕様の版によって要件が異なる箇所は、設定として定義します。</p>
         <p>対象の標準仕様は、RFC 6749、RFC 7636、OpenID Connect Core 1.0 です。正式な標準になる前の OAuth 2.1 の草案にも対応し、2026年12月11日公開の <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a> を参照します。</p>
-        <p>使用済みのコードを別のクライアントが提示したときの既定値は「拒否だけ」です。コードを入手した第三者が、正規のクライアントのトークンを失効させることを防ぎます。この考え方は、不正な要求による失効を避けるという OAuth 2.1 の草案の推奨とも合致すると解釈しています。</p>
+        <p>使用済みのコードを別のクライアントが提示した場合は、要求を拒否し、発行済みのトークンは失効させません。コードを入手した第三者が、正規のクライアントのトークンを失効させることを防ぎます。この考え方は、不正な要求による失効を避けるという OAuth 2.1 の草案の推奨とも合致すると解釈しています。</p>
+        <h3>クライアントごとの設定</h3>
+        <p>OAuth 2.0 と OAuth 2.1 の設定を、クライアントごとに選択できます。指定がない場合は、OAuth 2.1 の設定を使用します。</p>
+        <p>設定によって変わるのは、トークンリクエストの <code>redirect_uri</code> と PKCE の扱いです。OAuth 2.0 の設定では <code>redirect_uri</code> が必須で、機密クライアントは <code>nonce</code> を使用する場合に PKCE を省略できます。OAuth 2.1 の設定では <code>redirect_uri</code> を省略でき、PKCE が必須です。そのほかの規則は、どちらの設定でも同じです。</p>
         <h3>操作の順序にまたがる証明</h3>
-        <p>個々の判定に加えて、操作をどの順序で実行しても成り立つ性質を証明します。設定を変更しても成り立つ性質と、特定の設定でだけ成り立つ性質は区別します。</p>
+        <p>個々の判定に加えて、操作をどの順序で実行しても成り立つ性質を証明します。証明した性質は、どちらの設定でも成り立ちます。</p>
         <h3>実装の生成と実行</h3>
         <p>規則から TypeScript、Go、Java、Rust、Blood の実装を生成し、規則と同じ結果を返すことを Lyren の型検査器で検証します。評価用の OpenID Provider は、時計、乱数、暗号、TLS、保存に外部の部品を使用します。</p>
       </section>

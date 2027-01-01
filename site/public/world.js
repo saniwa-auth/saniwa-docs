@@ -1,7 +1,7 @@
 import { boxIn, clearDots, prefersStill, travel } from "./ui.js";
 import {
-  checkNames,
   findCounterexample,
+  gateNames,
   maxOperations,
   offenders,
   propertyNames,
@@ -42,7 +42,6 @@ const messages = {
       replayed: "使用済みのコードが再び提示されました。要求を拒否し、発行済みのトークンを失効させます。",
       replayed_other: "別のクライアントが使用済みのコードを提示しました。要求を拒否し、発行済みのトークンを失効させます。",
       replayed_kept: "使用済みのコードが再び提示されました。要求を拒否しますが、発行済みのトークンは有効なままです。",
-      replayed_other_kept: "別のクライアントが使用済みのコードを提示しました。要求を拒否しますが、発行済みのトークンは有効なままです。",
       rejected_expired: "有効期限を過ぎているため、要求を拒否します。状態は変わりません。",
       rejected_client: "コードの発行先と異なるクライアントのため、要求を拒否します。状態は変わりません。",
       time_left: "時間を進めました。あと1回進めると、コードは期限切れになります。",
@@ -82,7 +81,6 @@ const messages = {
       replayed: "The used code was presented again. The request is denied and the issued token is revoked.",
       replayed_other: "Another client presented the used code. The request is denied and the issued token is revoked.",
       replayed_kept: "The used code was presented again. The request is denied, but the issued token stays active.",
-      replayed_other_kept: "Another client presented the used code. The request is denied, but the issued token stays active.",
       rejected_expired: "The code has expired, so the request is denied. Nothing changes.",
       rejected_client: "The code was not issued to this client, so the request is denied. Nothing changes.",
       time_left: "Time advanced. The code expires after one more step.",
@@ -198,10 +196,9 @@ export const setUpWorld = (figure) => {
 
   const paintControls = (rules) => {
     for (const button of segments) button.setAttribute("aria-pressed", String(button.dataset.setting === rules.setting));
-    for (const list of all("[data-effects]")) list.hidden = list.dataset.effects !== rules.setting;
+    for (const element of all("[data-when]")) element.hidden = element.dataset.when !== rules.setting;
     for (const button of toggles) button.setAttribute("aria-pressed", String(button.dataset.rule === rules.removed));
     for (const button of operations) button.setAttribute("aria-disabled", String(Session.full(session)));
-    find(".w-also").hidden = rules.setting !== "revoke_tokens";
   };
 
   const paintFlow = (rules, step) => {
@@ -348,8 +345,8 @@ export const setUpWorld = (figure) => {
     if (step.command === "pass_time") return [...start, codeAt("unused")];
     const entry = centre(find(".w-entry .w-mark"));
     if (step.decision === null) return [...start, entry];
-    const stop = checkNames.indexOf(step.decidedBy);
-    const visited = (stop === -1 ? checkNames : checkNames.slice(0, stop + 1)).map(markOf);
+    const stop = gateNames.indexOf(step.decidedBy);
+    const visited = (stop === -1 ? gateNames : gateNames.slice(0, stop + 1)).map(markOf);
     const end = stop === -1 ? markOf("otherwise") : chipOf(step.decidedBy);
     return [...start, entry, ...visited, end];
   };
@@ -363,14 +360,14 @@ export const setUpWorld = (figure) => {
     return [from, markOf("revoke"), tokenAt("active"), tokenAt("revoked")];
   };
 
-  const flash = () => {
-    for (const result of results) result.classList.remove("is-fresh");
+  const flash = (elements) => {
+    for (const element of elements) element.classList.remove("is-fresh");
     void board.offsetWidth;
-    for (const result of results) result.classList.add("is-fresh");
+    for (const element of elements) element.classList.add("is-fresh");
   };
 
   const broadcast = () => {
-    flash();
+    flash(results);
     const blocks = all(".w-block").map(box);
     if (blocks.some(({ top }) => Math.abs(top - blocks[0].top) > 1)) return;
     const source = box(sheet);
@@ -498,8 +495,9 @@ export const setUpWorld = (figure) => {
   }
   for (const button of segments) {
     button.addEventListener("click", () => {
+      const switched = button.dataset.setting !== session.setting;
       change((current) => Session.configure(current, button.dataset.setting));
-      flash();
+      if (switched) flash(all(".w-need"));
     });
   }
   for (const { button, position } of tags) {
