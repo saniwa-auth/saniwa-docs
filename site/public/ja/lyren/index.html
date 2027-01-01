@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>saniwa-lyren ドキュメント</title>
+  <meta name="description" content="saniwa-lyren は、プラグインの実装が標準仕様に違反していないことを Lyren の型検査で検証する OpenID Provider のプロジェクトです。">
+  <meta property="og:title" content="saniwa-lyren ドキュメント">
+  <meta property="og:description" content="saniwa-lyren は、プラグインの実装が標準仕様に違反していないことを Lyren の型検査で検証する OpenID Provider のプロジェクトです。">
+  <meta property="og:url" content="https://saniwa.kosui.me/ja/lyren/">
+  <link rel="canonical" href="https://saniwa.kosui.me/ja/lyren/">
+  <link rel="alternate" hreflang="en" href="https://saniwa.kosui.me/lyren/">
+  <link rel="alternate" hreflang="ja" href="https://saniwa.kosui.me/ja/lyren/">
+  <link rel="alternate" hreflang="x-default" href="https://saniwa.kosui.me/lyren/">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div>
+      <a class="site-name" href="/ja/"><img src="/logo.svg" width="32" height="32" alt=""><svg class="wordmark wordmark-lyren" viewBox="0 7.20 284.89 48.60" width="113.7" height="19.4" role="img" aria-label="saniwa-lyren" fill="currentColor"><path d="M14.68 24.13L14.52 23.82L14.36 23.57L14.18 23.32L13.98 23.09L13.76 22.86L13.51 22.64L13.25 22.43L12.97 22.24L12.67 22.06L12.35 21.90L12.02 21.76L11.67 21.63L11.31 21.52L10.95 21.44L10.57 21.37L10.19 21.33L9.81 21.30L9.43 21.30L9.04 21.32L8.66 21.37L8.29 21.43L7.92 21.51L7.56 21.62L7.22 21.74L6.88 21.89L6.56 22.05L6.26 22.22L5.98 22.42L5.71 22.62L5.46 22.84L5.24 23.06L5.04 23.30L4.86 23.54L4.70 23.79L4.56 24.05L4.45 24.31L4.35 24.57L4.28 24.83L4.23 25.10L4.21 25.36L4.20 25.63L4.22 25.90L4.25 26.16L4.31 26.43L4.39 26.69L4.49 26.95L4.62 27.21L4.77 27.46L4.93 27.71L5.13 27.95L5.34 28.18L5.57 28.40L5.83 28.61L6.10 28.81L6.40 29.00L6.71 29.17L7.03 29.32L7.37 29.45L7.72 29.57L8.09 29.67L8.46 29.74L8.83 29.80L9.22 29.83L9.65 29.84L10.23 29.86L10.85 29.91L11.47 30.00L12.09 30.12L12.69 30.28L13.28 30.47L13.86 30.69L14.42 30.95L14.96 31.23L15.48 31.55L15.97 31.90L16.44 32.29L16.88 32.69L17.29 33.13L17.66 33.59L18.00 34.08L18.30 34.58L18.56 35.11L18.78 35.65L18.95 36.21L19.08 36.78L19.16 37.36L19.20 37.94L19.19 38.52L19.12 39.10L19.02 39.67L18.86 40.24L18.66 40.79L18.42 41.32L18.14 41.84L17.82 42.33L17.46 42.81L17.07 43.25L16.64 43.67L16.18 44.07L15.70 44.43L15.19 44.77L14.66 45.07L14.11 45.34L13.54 45.58L12.96 45.78L12.36 45.95L11.75 46.09L11.13 46.19L10.51 46.26L9.88 46.30L9.26 46.29L8.63 46.26L8.01 46.19L7.39 46.08L6.78 45.94L6.19 45.76L5.60 45.56L5.03 45.31L4.48 45.04L3.96 44.73L3.45 44.40L2.97 44.03L2.52 43.63L2.09 43.21L1.70 42.76L1.35 42.29L1.03 41.79L0.78 41.33L3.95 39.63L4.13 39.96L4.31 40.24L4.51 40.50L4.73 40.76L4.98 41.01L5.25 41.24L5.54 41.47L5.86 41.68L6.19 41.87L6.54 42.05L6.91 42.20L7.30 42.34L7.69 42.46L8.10 42.55L8.52 42.62L8.94 42.67L9.37 42.70L9.79 42.70L10.22 42.67L10.64 42.63L11.06 42.56L11.47 42.47L11.86 42.35L12.25 42.22L12.62 42.06L12.98 41.89L13.31 41.70L13.63 41.49L13.92 41.26L14.20 41.03L14.45 40.78L14.67 40.53L14.87 40.26L15.05 39.99L15.20 39.71L15.33 39.43L15.43 39.15L15.51 38.87L15.56 38.58L15.59 38.29L15.60 38.01L15.58 37.72L15.54 37.43L15.48 37.15L15.39 36.86L15.27 36.58L15.14 36.30L14.97 36.03L14.79 35.76L14.57 35.50L14.34 35.24L14.08 35.00L13.79 34.77L13.49 34.56L13.16 34.36L12.82 34.17L12.46 34.01L12.08 33.86L11.69 33.73L11.28 33.63L10.87 33.55L10.45 33.49L10.03 33.45L9.55 33.44L9.01 33.42L8.42 33.37L7.84 33.29L7.27 33.17L6.70 33.02L6.14 32.84L5.60 32.62L5.08 32.38L4.57 32.10L4.08 31.79L3.62 31.46L3.18 31.09L2.77 30.70L2.39 30.29L2.04 29.84L1.72 29.38L1.44 28.90L1.20 28.39L0.99 27.87L0.83 27.34L0.71 26.80L0.63 26.25L0.60 25.70L0.61 25.14L0.67 24.59L0.77 24.04L0.91 23.51L1.10 22.98L1.32 22.47L1.59 21.98L1.89 21.50L2.23 21.05L2.59 20.62L2.99 20.22L3.42 19.84L3.87 19.49L4.35 19.17L4.85 18.88L5.36 18.62L5.90 18.39L6.45 18.20L7.01 18.03L7.58 17.90L8.16 17.80L8.75 17.74L9.33 17.70L9.92 17.71L10.51 17.74L11.10 17.81L11.68 17.91L12.25 18.05L12.81 18.21L13.35 18.41L13.89 18.65L14.40 18.91L14.90 19.20L15.37 19.53L15.82 19.88L16.25 20.26L16.64 20.66L17.01 21.09L17.34 21.55L17.64 22.02L17.87 22.46ZM50.78 32.70L50.73 33.39L50.65 34.09L50.54 34.78L50.39 35.46L50.21 36.13L50.00 36.80L49.76 37.45L49.49 38.09L49.18 38.71L48.85 39.32L48.49 39.92L48.10 40.49L47.69 41.04L47.25 41.58L46.78 42.09L46.29 42.57L45.78 43.03L45.25 43.46L44.70 43.87L44.12 44.25L43.53 44.60L42.93 44.91L42.31 45.20L41.67 45.46L41.03 45.68L40.37 45.87L39.71 46.02L39.04 46.14L38.36 46.23L37.68 46.28L37.00 46.30L36.32 46.28L35.64 46.23L34.96 46.14L34.29 46.02L33.63 45.87L32.97 45.68L32.33 45.46L31.69 45.20L31.07 44.91L30.47 44.60L29.88 44.25L29.30 43.87L28.75 43.46L28.22 43.03L27.71 42.57L27.22 42.09L26.75 41.58L26.31 41.04L25.90 40.49L25.51 39.92L25.15 39.32L24.82 38.71L24.51 38.09L24.24 37.45L24.00 36.80L23.79 36.13L23.61 35.46L23.46 34.78L23.35 34.09L23.27 33.39L23.22 32.70L23.20 32.00L23.22 31.30L23.27 30.61L23.35 29.91L23.46 29.22L23.61 28.54L23.79 27.87L24.00 27.20L24.24 26.55L24.51 25.91L24.82 25.29L25.15 24.68L25.51 24.08L25.90 23.51L26.31 22.96L26.75 22.42L27.22 21.91L27.71 21.43L28.22 20.97L28.75 20.54L29.30 20.13L29.88 19.75L30.47 19.40L31.07 19.09L31.69 18.80L32.33 18.54L32.97 18.32L33.63 18.13L34.29 17.98L34.96 17.86L35.64 17.77L36.32 17.72L37.00 17.70L37.68 17.72L38.36 17.77L39.04 17.86L39.71 17.98L40.37 18.13L41.03 18.32L41.67 18.54L42.31 18.80L42.93 19.09L43.53 19.40L44.12 19.75L44.70 20.13L45.25 20.54L45.78 20.97L46.29 21.43L46.78 21.91L47.25 22.42L47.69 22.96L48.10 23.51L48.49 24.08L48.85 24.68L49.18 25.29L49.49 25.91L49.76 26.55L50.00 27.20L50.21 27.87L50.39 28.54L50.54 29.22L50.65 29.91L50.73 30.61L50.78 31.30L50.80 32.00ZM47.20 32.00L47.19 31.47L47.15 30.94L47.09 30.42L47.00 29.90L46.89 29.38L46.76 28.87L46.60 28.37L46.41 27.88L46.21 27.40L45.98 26.93L45.73 26.47L45.46 26.03L45.17 25.60L44.86 25.18L44.53 24.79L44.19 24.41L43.82 24.05L43.44 23.71L43.05 23.38L42.64 23.08L42.22 22.81L41.78 22.55L41.34 22.31L40.88 22.10L40.41 21.92L39.94 21.75L39.46 21.62L38.98 21.50L38.49 21.41L37.99 21.35L37.50 21.31L37.00 21.30L36.50 21.31L36.01 21.35L35.51 21.41L35.02 21.50L34.54 21.62L34.06 21.75L33.59 21.92L33.12 22.10L32.66 22.31L32.22 22.55L31.78 22.81L31.36 23.08L30.95 23.38L30.56 23.71L30.18 24.05L29.81 24.41L29.47 24.79L29.14 25.18L28.83 25.60L28.54 26.03L28.27 26.47L28.02 26.93L27.79 27.40L27.59 27.88L27.40 28.37L27.24 28.87L27.11 29.38L27.00 29.90L26.91 30.42L26.85 30.94L26.81 31.47L26.80 32.00L26.81 32.53L26.85 33.06L26.91 33.58L27.00 34.10L27.11 34.62L27.24 35.13L27.40 35.63L27.59 36.12L27.79 36.60L28.02 37.07L28.27 37.53L28.54 37.97L28.83 38.40L29.14 38.82L29.47 39.21L29.81 39.59L30.18 39.95L30.56 40.29L30.95 40.62L31.36 40.92L31.78 41.19L32.22 41.45L32.66 41.69L33.12 41.90L33.59 42.08L34.06 42.25L34.54 42.38L35.02 42.50L35.51 42.59L36.01 42.65L36.50 42.69L37.00 42.70L37.50 42.69L37.99 42.65L38.49 42.59L38.98 42.50L39.46 42.38L39.94 42.25L40.41 42.08L40.88 41.90L41.34 41.69L41.78 41.45L42.22 41.19L42.64 40.92L43.05 40.62L43.44 40.29L43.82 39.95L44.19 39.59L44.53 39.21L44.86 38.82L45.17 38.40L45.46 37.97L45.73 37.53L45.98 37.07L46.21 36.60L46.41 36.12L46.60 35.63L46.76 35.13L46.89 34.62L47.00 34.10L47.09 33.58L47.15 33.06L47.19 32.53ZM47.20 18.20L50.80 18.20L50.80 45.80L47.20 45.80ZM57.40 18.20L61.00 18.20L61.00 45.80L57.40 45.80ZM57.40 29.46L57.41 28.93L57.45 28.37L57.52 27.81L57.62 27.25L57.74 26.69L57.88 26.15L58.05 25.61L58.25 25.08L58.48 24.56L58.72 24.05L59.00 23.56L59.29 23.08L59.61 22.61L59.95 22.16L60.31 21.73L60.69 21.32L61.09 20.92L61.51 20.55L61.95 20.20L62.40 19.87L62.87 19.56L63.35 19.28L63.85 19.02L64.36 18.79L64.88 18.58L65.40 18.40L65.94 18.25L66.48 18.13L67.03 18.03L67.59 17.96L68.14 17.91L68.70 17.90L69.26 17.91L69.81 17.96L70.37 18.03L70.92 18.13L71.46 18.25L72.00 18.40L72.52 18.58L73.04 18.79L73.55 19.02L74.05 19.28L74.53 19.56L75.00 19.87L75.45 20.20L75.89 20.55L76.31 20.92L76.71 21.32L77.09 21.73L77.45 22.16L77.79 22.61L78.11 23.08L78.40 23.56L78.68 24.05L78.92 24.56L79.15 25.08L79.35 25.61L79.52 26.15L79.66 26.69L79.78 27.25L79.88 27.81L79.95 28.37L79.99 28.93L80.00 29.50L80.00 45.80L76.40 45.80L76.40 29.50L76.39 29.10L76.36 28.71L76.32 28.32L76.25 27.93L76.17 27.54L76.06 27.16L75.94 26.79L75.81 26.42L75.65 26.06L75.48 25.71L75.29 25.37L75.09 25.03L74.87 24.71L74.63 24.40L74.39 24.11L74.13 23.82L73.85 23.55L73.56 23.30L73.27 23.06L72.96 22.83L72.64 22.63L72.31 22.43L71.97 22.26L71.63 22.10L71.28 21.96L70.92 21.84L70.56 21.74L70.19 21.65L69.82 21.59L69.45 21.54L69.08 21.51L68.70 21.50L68.32 21.51L67.95 21.54L67.58 21.59L67.21 21.65L66.84 21.74L66.48 21.84L66.12 21.96L65.77 22.10L65.43 22.26L65.09 22.43L64.76 22.63L64.44 22.83L64.13 23.06L63.84 23.30L63.55 23.55L63.27 23.82L63.01 24.11L62.77 24.40L62.53 24.71L62.31 25.03L62.11 25.37L61.92 25.71L61.75 26.06L61.59 26.42L61.46 26.79L61.34 27.16L61.23 27.54L61.15 27.93L61.08 28.32L61.04 28.71L61.01 29.10L61.00 29.54ZM86.60 18.20L90.20 18.20L90.20 45.80L86.60 45.80ZM90.83 12.47L90.76 12.79L90.66 13.09L90.52 13.38L90.34 13.64L90.13 13.88L89.89 14.09L89.62 14.27L89.34 14.41L89.03 14.52L88.72 14.58L88.40 14.60L88.08 14.58L87.77 14.52L87.46 14.41L87.18 14.27L86.91 14.09L86.67 13.88L86.46 13.64L86.28 13.38L86.14 13.09L86.04 12.79L85.97 12.47L85.95 12.15L85.97 11.83L86.04 11.52L86.14 11.22L86.28 10.93L86.46 10.66L86.67 10.42L86.91 10.21L87.18 10.03L87.46 9.89L87.77 9.79L88.08 9.72L88.40 9.70L88.72 9.72L89.03 9.79L89.34 9.89L89.62 10.03L89.89 10.21L90.13 10.42L90.34 10.66L90.52 10.93L90.66 11.22L90.76 11.52L90.83 11.83L90.85 12.15ZM95.00 18.20L98.72 18.20L105.92 45.80L102.20 45.80ZM109.40 18.20L113.12 18.20L105.92 45.80L102.20 45.80ZM109.40 18.20L113.12 18.20L120.32 45.80L116.60 45.80ZM123.80 18.20L127.52 18.20L120.32 45.80L116.60 45.80ZM158.50 32.70L158.45 33.39L158.37 34.09L158.26 34.78L158.11 35.46L157.93 36.13L157.72 36.80L157.48 37.45L157.21 38.09L156.91 38.71L156.57 39.32L156.21 39.92L155.83 40.49L155.41 41.04L154.97 41.58L154.50 42.09L154.01 42.57L153.50 43.03L152.97 43.46L152.42 43.87L151.84 44.25L151.25 44.60L150.65 44.91L150.03 45.20L149.39 45.46L148.75 45.68L148.09 45.87L147.43 46.02L146.76 46.14L146.08 46.23L145.40 46.28L144.72 46.30L144.04 46.28L143.36 46.23L142.68 46.14L142.01 46.02L141.35 45.87L140.69 45.68L140.05 45.46L139.42 45.20L138.79 44.91L138.19 44.60L137.60 44.25L137.03 43.87L136.47 43.46L135.94 43.03L135.43 42.57L134.94 42.09L134.47 41.58L134.03 41.04L133.62 40.49L133.23 39.92L132.87 39.32L132.54 38.71L132.23 38.09L131.96 37.45L131.72 36.80L131.51 36.13L131.33 35.46L131.18 34.78L131.07 34.09L130.99 33.39L130.94 32.70L130.92 32.00L130.94 31.30L130.99 30.61L131.07 29.91L131.18 29.22L131.33 28.54L131.51 27.87L131.72 27.20L131.96 26.55L132.23 25.91L132.54 25.29L132.87 24.68L133.23 24.08L133.62 23.51L134.03 22.96L134.47 22.42L134.94 21.91L135.43 21.43L135.94 20.97L136.47 20.54L137.03 20.13L137.60 19.75L138.19 19.40L138.79 19.09L139.42 18.80L140.05 18.54L140.69 18.32L141.35 18.13L142.01 17.98L142.68 17.86L143.36 17.77L144.04 17.72L144.72 17.70L145.40 17.72L146.08 17.77L146.76 17.86L147.43 17.98L148.09 18.13L148.75 18.32L149.39 18.54L150.03 18.80L150.65 19.09L151.25 19.40L151.84 19.75L152.42 20.13L152.97 20.54L153.50 20.97L154.01 21.43L154.50 21.91L154.97 22.42L155.41 22.96L155.83 23.51L156.21 24.08L156.57 24.68L156.91 25.29L157.21 25.91L157.48 26.55L157.72 27.20L157.93 27.87L158.11 28.54L158.26 29.22L158.37 29.91L158.45 30.61L158.50 31.30L158.52 32.00ZM154.92 32.00L154.91 31.47L154.87 30.94L154.81 30.42L154.72 29.90L154.61 29.38L154.48 28.87L154.32 28.37L154.13 27.88L153.93 27.40L153.70 26.93L153.45 26.47L153.18 26.03L152.89 25.60L152.58 25.18L152.25 24.79L151.91 24.41L151.54 24.05L151.16 23.71L150.77 23.38L150.36 23.08L149.94 22.81L149.50 22.55L149.06 22.31L148.60 22.10L148.13 21.92L147.66 21.75L147.18 21.62L146.70 21.50L146.21 21.41L145.71 21.35L145.22 21.31L144.72 21.30L144.22 21.31L143.73 21.35L143.23 21.41L142.74 21.50L142.26 21.62L141.78 21.75L141.31 21.92L140.84 22.10L140.39 22.31L139.94 22.55L139.50 22.81L139.08 23.08L138.67 23.38L138.28 23.71L137.90 24.05L137.53 24.41L137.19 24.79L136.86 25.18L136.55 25.60L136.26 26.03L135.99 26.47L135.74 26.93L135.51 27.40L135.31 27.88L135.12 28.37L134.97 28.87L134.83 29.38L134.72 29.90L134.63 30.42L134.57 30.94L134.53 31.47L134.52 32.00L134.53 32.53L134.57 33.06L134.63 33.58L134.72 34.10L134.83 34.62L134.97 35.13L135.12 35.63L135.31 36.12L135.51 36.60L135.74 37.07L135.99 37.53L136.26 37.97L136.55 38.40L136.86 38.82L137.19 39.21L137.53 39.59L137.90 39.95L138.28 40.29L138.67 40.62L139.08 40.92L139.50 41.19L139.94 41.45L140.39 41.69L140.84 41.90L141.31 42.08L141.78 42.25L142.26 42.38L142.74 42.50L143.23 42.59L143.73 42.65L144.22 42.69L144.72 42.70L145.22 42.69L145.71 42.65L146.21 42.59L146.70 42.50L147.18 42.38L147.66 42.25L148.13 42.08L148.60 41.90L149.06 41.69L149.50 41.45L149.94 41.19L150.36 40.92L150.77 40.62L151.16 40.29L151.54 39.95L151.91 39.59L152.25 39.21L152.58 38.82L152.89 38.40L153.18 37.97L153.45 37.53L153.70 37.07L153.93 36.60L154.13 36.12L154.32 35.63L154.48 35.13L154.61 34.62L154.72 34.10L154.81 33.58L154.87 33.06L154.91 32.53ZM154.92 18.20L158.52 18.20L158.52 45.80L154.92 45.80Z"/><path class="suffix" d="M162.92 31.20L171.42 31.20L171.42 34.80L162.92 34.80ZM175.82 7.70L179.42 7.70L179.42 45.80L175.82 45.80ZM184.22 18.20L187.97 18.20L196.03 45.80L192.28 45.80ZM200.35 18.20L204.10 18.20L193.26 55.30L189.51 55.30ZM208.90 18.20L212.50 18.20L212.50 45.80L208.90 45.80ZM208.90 29.47L208.91 29.10L208.93 28.69L208.96 28.29L209.01 27.89L209.07 27.49L209.14 27.10L209.23 26.71L209.33 26.32L209.45 25.93L209.57 25.55L209.71 25.17L209.87 24.80L210.03 24.43L210.21 24.07L210.40 23.72L210.60 23.37L210.82 23.03L211.04 22.70L211.28 22.38L211.53 22.06L211.78 21.76L212.05 21.46L212.33 21.18L212.62 20.90L212.91 20.63L213.22 20.38L213.54 20.13L213.86 19.90L214.19 19.68L214.53 19.47L214.87 19.27L215.23 19.08L215.58 18.91L215.95 18.75L216.32 18.61L216.69 18.47L217.07 18.35L217.45 18.25L217.84 18.16L218.23 18.08L218.62 18.01L219.01 17.96L219.41 17.93L219.80 17.91L220.20 17.90L220.60 17.91L220.99 17.93L221.39 17.96L221.78 18.01L222.17 18.08L222.56 18.16L222.95 18.25L223.33 18.35L223.71 18.47L224.08 18.61L224.45 18.75L224.81 18.91L225.17 19.08L225.52 19.27L225.87 19.47L226.21 19.68L226.54 19.90L226.86 20.13L227.15 20.36L224.94 23.20L224.70 23.01L224.48 22.85L224.26 22.70L224.03 22.56L223.79 22.43L223.55 22.30L223.31 22.18L223.07 22.08L222.82 21.98L222.56 21.89L222.31 21.81L222.05 21.73L221.79 21.67L221.53 21.62L221.26 21.58L221.00 21.54L220.73 21.52L220.47 21.50L220.20 21.50L219.93 21.50L219.67 21.52L219.40 21.54L219.14 21.58L218.87 21.62L218.61 21.67L218.35 21.73L218.09 21.81L217.84 21.89L217.58 21.98L217.33 22.08L217.09 22.18L216.84 22.30L216.60 22.43L216.37 22.56L216.14 22.70L215.91 22.85L215.69 23.01L215.48 23.18L215.27 23.35L215.07 23.54L214.87 23.73L214.68 23.92L214.50 24.13L214.32 24.34L214.15 24.55L213.98 24.78L213.83 25.00L213.68 25.24L213.54 25.48L213.41 25.72L213.29 25.97L213.17 26.23L213.07 26.49L212.97 26.75L212.88 27.01L212.80 27.28L212.73 27.55L212.67 27.83L212.62 28.10L212.57 28.38L212.54 28.66L212.52 28.94L212.50 29.22L212.50 29.53ZM253.69 32.04L253.67 31.45L253.63 30.90L253.57 30.36L253.47 29.81L253.35 29.28L253.21 28.75L253.03 28.23L252.84 27.72L252.62 27.23L252.37 26.74L252.10 26.27L251.81 25.82L251.50 25.38L251.16 24.96L250.81 24.55L250.44 24.17L250.05 23.81L249.64 23.47L249.22 23.15L248.78 22.85L248.33 22.58L247.87 22.34L247.40 22.12L246.91 21.92L246.42 21.75L245.92 21.61L245.41 21.49L244.90 21.40L244.39 21.34L243.87 21.31L243.36 21.30L242.84 21.32L242.32 21.37L241.81 21.45L241.30 21.55L240.80 21.68L240.30 21.83L239.82 22.02L239.34 22.23L238.87 22.46L238.41 22.72L237.97 23.00L237.54 23.31L237.12 23.64L236.73 23.99L236.34 24.36L235.98 24.76L235.64 25.17L235.32 25.60L235.01 26.04L234.73 26.51L234.48 26.99L234.24 27.48L234.03 27.98L233.85 28.50L233.69 29.02L233.56 29.55L233.45 30.09L233.37 30.63L233.32 31.18L233.29 31.73L233.29 32.28L233.32 32.83L233.37 33.38L233.45 33.92L233.56 34.46L233.69 34.99L233.85 35.51L234.04 36.03L234.25 36.53L234.48 37.02L234.74 37.50L235.02 37.96L235.32 38.41L235.64 38.84L235.99 39.25L236.35 39.64L236.73 40.02L237.13 40.37L237.55 40.70L237.98 41.00L238.42 41.29L238.88 41.54L239.35 41.78L239.83 41.99L240.31 42.17L240.81 42.32L241.31 42.45L241.82 42.56L242.33 42.63L242.85 42.68L243.37 42.70L243.88 42.69L244.40 42.66L244.91 42.59L245.42 42.51L245.93 42.39L246.43 42.25L246.92 42.08L247.40 41.88L247.88 41.66L248.34 41.41L248.79 41.14L249.23 40.84L249.65 40.53L250.06 40.19L250.45 39.82L250.82 39.44L251.17 39.04L251.53 38.58L254.36 40.81L253.94 41.34L253.46 41.88L252.96 42.40L252.44 42.88L251.89 43.34L251.32 43.77L250.73 44.17L250.12 44.54L249.49 44.88L248.84 45.18L248.18 45.45L247.51 45.68L246.83 45.87L246.14 46.03L245.44 46.16L244.74 46.24L244.03 46.29L243.32 46.30L242.61 46.27L241.91 46.21L241.20 46.10L240.51 45.96L239.82 45.79L239.14 45.57L238.48 45.32L237.83 45.04L237.19 44.72L236.57 44.37L235.97 43.99L235.38 43.57L234.82 43.13L234.29 42.66L233.77 42.16L233.28 41.63L232.82 41.08L232.39 40.50L231.99 39.90L231.61 39.29L231.27 38.65L230.96 38.00L230.68 37.33L230.44 36.65L230.23 35.95L230.05 35.25L229.91 34.54L229.80 33.82L229.73 33.10L229.69 32.37L229.69 31.64L229.73 30.92L229.80 30.19L229.90 29.48L230.05 28.76L230.22 28.06L230.43 27.37L230.68 26.68L230.95 26.01L231.26 25.36L231.61 24.72L231.98 24.11L232.38 23.51L232.82 22.93L233.28 22.38L233.76 21.85L234.28 21.35L234.81 20.88L235.37 20.43L235.95 20.02L236.56 19.63L237.18 19.28L237.81 18.96L238.47 18.68L239.13 18.43L239.81 18.22L240.50 18.04L241.19 17.90L241.89 17.80L242.60 17.73L243.31 17.70L244.02 17.71L244.72 17.76L245.43 17.84L246.13 17.96L246.82 18.12L247.50 18.32L248.17 18.55L248.83 18.82L249.48 19.12L250.11 19.45L250.72 19.82L251.31 20.22L251.88 20.65L252.43 21.11L252.95 21.59L253.46 22.11L253.93 22.65L254.38 23.21L254.79 23.80L255.18 24.41L255.54 25.03L255.87 25.68L256.16 26.34L256.42 27.02L256.65 27.70L256.84 28.40L257.00 29.11L257.13 29.83L257.22 30.55L257.27 31.27L257.29 31.96ZM231.49 30.20L257.29 30.20L257.29 33.80L231.49 33.80ZM262.29 18.20L265.89 18.20L265.89 45.80L262.29 45.80ZM262.29 29.46L262.30 28.93L262.34 28.37L262.41 27.81L262.50 27.25L262.62 26.69L262.77 26.15L262.94 25.61L263.14 25.08L263.36 24.56L263.61 24.05L263.88 23.56L264.18 23.08L264.50 22.61L264.84 22.16L265.20 21.73L265.58 21.32L265.98 20.92L266.40 20.55L266.83 20.20L267.29 19.87L267.76 19.56L268.24 19.28L268.74 19.02L269.25 18.79L269.76 18.58L270.29 18.40L270.83 18.25L271.37 18.13L271.92 18.03L272.47 17.96L273.03 17.91L273.59 17.90L274.15 17.91L274.70 17.96L275.25 18.03L275.80 18.13L276.35 18.25L276.88 18.40L277.41 18.58L277.93 18.79L278.44 19.02L278.94 19.28L279.42 19.56L279.89 19.87L280.34 20.20L280.78 20.55L281.20 20.92L281.60 21.32L281.98 21.73L282.34 22.16L282.68 22.61L283.00 23.08L283.29 23.56L283.56 24.05L283.81 24.56L284.04 25.08L284.23 25.61L284.41 26.15L284.55 26.69L284.67 27.25L284.77 27.81L284.83 28.37L284.87 28.93L284.89 29.50L284.89 45.80L281.29 45.80L281.29 29.50L281.28 29.10L281.25 28.71L281.20 28.32L281.14 27.93L281.05 27.54L280.95 27.16L280.83 26.79L280.69 26.42L280.54 26.06L280.37 25.71L280.18 25.37L279.98 25.03L279.76 24.71L279.52 24.40L279.27 24.11L279.01 23.82L278.74 23.55L278.45 23.30L278.15 23.06L277.84 22.83L277.53 22.63L277.20 22.43L276.86 22.26L276.52 22.10L276.16 21.96L275.81 21.84L275.45 21.74L275.08 21.65L274.71 21.59L274.34 21.54L273.96 21.51L273.59 21.50L273.21 21.51L272.84 21.54L272.47 21.59L272.10 21.65L271.73 21.74L271.37 21.84L271.01 21.96L270.66 22.10L270.32 22.26L269.98 22.43L269.65 22.63L269.33 22.83L269.02 23.06L268.72 23.30L268.44 23.55L268.16 23.82L267.90 24.11L267.65 24.40L267.42 24.71L267.20 25.03L267.00 25.37L266.81 25.71L266.64 26.06L266.48 26.42L266.34 26.79L266.22 27.16L266.12 27.54L266.04 27.93L265.97 28.32L265.93 28.71L265.90 29.10L265.89 29.54Z" opacity="0.55"/></svg></a>
+      <nav aria-label="サイト">
+        <ul>
+          <li><a href="/ja/">Lean版</a></li>
+          <li><a href="/ja/lyren/" aria-current="page">Lyren版</a></li>
+          <li class="site-language"><a href="/lyren/" lang="en" hreflang="en"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h9M8.5 3v2M11 5c-.8 3.6-3.2 6.400-6.500 8M6 8c1 2.200 3 4 5.500 5M12 21l4.500-10L21 21M13.600 17.500h5.800"/></svg><span>English</span></a></li>
+          <li><a href="https://github.com/saniwa-auth/saniwa-lyren"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="toc" aria-label="目次">
+      <details open>
+        <summary>目次</summary>
+        <ol>
+          <li><a href="#overview">目的</a></li>
+          <li><a href="#concept">コンセプト</a></li>
+          <li><a href="#rules">規則の証明</a></li>
+          <li><a href="#reasons">Lyren を使用する理由</a></li>
+          <li><a href="#mechanism">検証方式</a></li>
+          <li><a href="#limits">検証の対象外</a></li>
+          <li><a href="#run">検証の実行</a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <header class="hero">
+        <h1>saniwa-lyren</h1>
+        <p class="lead">saniwa-lyren は、OAuth 2.0、OAuth 2.1 の草案、OpenID Connect に対応する OpenID Provider を <a href="https://github.com/lyren-lang/lyren">Lyren</a> で構築するプロジェクトです。プラグインの実装が標準仕様に違反している場合も、依存型を利用した型検査で検出します。</p>
+        <p class="notice">開発初期のため、このページで説明する機能の多くはまだ利用できません。</p>
+        <p class="note">ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lyren">GitHub</a> で、MIT ライセンスのもと公開しています。</p>
+      </header>
+
+      <section id="overview">
+        <h2>目的</h2>
+        <p>saniwa-lyren の目的は、実装を自由に選択しても標準仕様への準拠が保たれる OpenID Provider を構築することです。</p>
+        <p>OpenID Provider の中心となるロジックが正しくても、データの保存、認証方式、画面の実装に誤りがあれば、標準仕様に違反します。たとえば、認可コードの確認と更新の間にほかの要求が処理されると、同じコードが2回使用されます。</p>
+        <p>saniwa-lyren は、標準仕様の要件をプラグインの型として定義します。要件を満たすことを証明できない実装は型検査で拒否され、OpenID Provider に接続できません。</p>
+        <p>標準仕様への準拠を検証するという目標は、<a href="/ja/">saniwa-lean</a> と共通です。saniwa-lean は Lean 4 の DSL で規則を記述します。saniwa-lyren は DSL を介さず、規則を Lyren で直接記述します。</p>
+      </section>
+
+      <section id="concept">
+        <h2>コンセプト</h2>
+        <p>どの実装を選択しても、標準仕様に違反するプラグインは OpenID Provider に接続できません。これが saniwa-lyren のコンセプトです。</p>
+        <p>図は、プラグインの実装を OpenID Provider に接続する前の検査を示します。実装を選択すると、標準仕様の要件を満たすかどうかを確認できます。</p>
+        <figure class="plugin-check" aria-labelledby="plugin-check-caption">
+          <div class="p-toolbar">
+            <button type="button" class="control p-play" hidden>検査を再生</button>
+          </div>
+          <div class="p-switch" role="group" aria-label="プラグインの種類" hidden>
+            <button type="button" class="control" data-kind="storage" aria-pressed="true"><svg class="p-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-7,-4L7,-7V7L-7,4Z"/></svg>データの保存</button>
+            <button type="button" class="control" data-kind="authentication" aria-pressed="false"><svg class="p-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-7,-8L7,0L-7,8Z"/></svg>認証方式</button>
+            <button type="button" class="control" data-kind="interface" aria-pressed="false"><svg class="p-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4,-8A8,8 0 0 1 -4,8Z"/></svg>画面</button>
+          </div>
+          <div class="p-options" role="group" aria-label="データの保存の実装" data-options="storage" hidden>
+            <button type="button" class="control" data-implementation="postgresql" data-name="PostgreSQL" data-lines="PostgreSQL" data-steps="トランザクション開始|確認|更新|確定" aria-pressed="true">PostgreSQL</button>
+            <button type="button" class="control" data-implementation="dynamodb" data-name="DynamoDB" data-lines="DynamoDB" data-steps="未使用を条件に指定|条件付き更新" aria-pressed="false">DynamoDB</button>
+            <button type="button" class="control" data-implementation="unguarded" data-name="排他制御のない保存" data-lines="排他制御の|ない保存" data-steps="読み取り|未使用の確認|!別の操作で書き込み" aria-pressed="false">排他制御のない保存</button>
+            <button type="button" class="control" data-implementation="no_expiry" data-name="有効期限を保存しない処理" data-lines="有効期限を|保存しない処理" data-steps="発行情報の保存|!有効期限の欠落|クライアントの返却" aria-pressed="false">有効期限を保存しない処理</button>
+          </div>
+          <div class="p-options" role="group" aria-label="認証方式の実装" data-options="authentication" hidden>
+            <button type="button" class="control" data-implementation="passkeys" data-name="パスキー" data-lines="パスキー" data-steps="max_age の確認|パスキー認証|認証時刻の返却" aria-pressed="true">パスキー</button>
+            <button type="button" class="control" data-implementation="passwords" data-name="パスワード" data-lines="パスワード" data-steps="max_age の確認|パスワード認証|認証時刻の返却" aria-pressed="false">パスワード</button>
+            <button type="button" class="control" data-implementation="no_auth_time" data-name="認証時刻を渡さない処理" data-lines="認証時刻を|渡さない処理" data-steps="利用者の認証|!認証時刻の破棄|利用者の返却" aria-pressed="false">認証時刻を渡さない処理</button>
+            <button type="button" class="control" data-implementation="skips_reauthentication" data-name="再認証を省く処理" data-lines="再認証を|省く処理" data-steps="セッションの確認|!max_age の無視|認証時刻の返却" aria-pressed="false">再認証を省く処理</button>
+          </div>
+          <div class="p-options" role="group" aria-label="画面の実装" data-options="interface" hidden>
+            <button type="button" class="control" data-implementation="server_rendering" data-name="サーバー側の描画" data-lines="サーバー側の|描画" data-steps="prompt の確認|サーバーで描画|許可の取得|結果の返却" aria-pressed="true">サーバー側の描画</button>
+            <button type="button" class="control" data-implementation="single_page" data-name="シングルページアプリケーション" data-lines="シングルページ|アプリケーション" data-steps="prompt の確認|ブラウザで描画|許可の取得|結果の返却" aria-pressed="false">シングルページアプリケーション</button>
+            <button type="button" class="control" data-implementation="always_login" data-name="常にログイン画面を表示する処理" data-lines="常にログイン画面を|表示する処理" data-steps="認可要求の受信|!常にログイン画面|許可の取得|結果の返却" aria-pressed="false">常にログイン画面を表示する処理</button>
+            <button type="button" class="control" data-implementation="skips_consent" data-name="許可の確認を省く処理" data-lines="許可の確認を|省く処理" data-steps="prompt の確認|!許可の省略|結果の返却" aria-pressed="false">許可の確認を省く処理</button>
+          </div>
+          <div class="p-stage">
+            <svg class="art art-wide p-art" data-layout="wide" viewBox="0 0 796 372" role="img" aria-label="選択したプラグインの実装を Lyren の型検査で検査し、合格した実装だけを OpenID Provider に接続する図。接続済みの実装は PostgreSQL、パスキー、サーバー側の描画">
+              <rect class="p-paper" x="224" y="2" width="188" height="32" rx="4"/>
+              <rect class="p-paper" x="236" y="10" width="188" height="32" rx="4"/>
+              <path class="p-feed" d="M330,43V85M325,79L330,85L335,79"/>
+              <rect class="p-frame" x="212" y="88" width="236" height="228" rx="8"/>
+              <text class="p-title" x="330" y="111" text-anchor="middle">プラグインの型</text>
+              <path class="p-rule" d="M212,120H448"/>
+              <rect class="p-lane" x="212" y="184" width="236" height="60"/>
+              <path class="p-chevron" d="M286,207l7,7l-7,7M326,207l7,7l-7,7M366,207l7,7l-7,7"/>
+              <path class="p-track" d="M206,214H212"/>
+              <path class="p-track" d="M448,214C466,214 462,118 480,118"/><path class="p-empty" d="M8,-26H132V-9L148,-13V13L132,9V26H8Q0,26 0,18V-18Q0,-26 8,-26Z" transform="translate(480 118)"/><path class="p-track" d="M448,214C466,214 462,214 480,214"/><path class="p-empty" d="M8,-26H132V-14L148,0L132,14V26H8Q0,26 0,18V-18Q0,-26 8,-26Z" transform="translate(480 214)"/><path class="p-track" d="M448,214C466,214 462,310 480,310"/><path class="p-empty" d="M8,-26H132V-12C142,-12 148,-7 148,0C148,7 142,12 132,12V26H8Q0,26 0,18V-18Q0,-26 8,-26Z" transform="translate(480 310)"/>
+              <g data-for="storage"><text class="p-doc" x="330" y="31" text-anchor="middle">RFC 6749</text><g class="p-req is-met" data-requirement="atomic" data-name="未使用の確認と使用済みへの更新を不可分に実行する"><rect class="p-row" x="216" y="124" width="228" height="56" rx="5"/><circle class="p-ring" cx="232" cy="144" r="9"/><path class="p-tick" d="M227.5,144l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M228.5,140.5l7,7M235.5,140.5l-7,7" pathLength="1"/><text x="248" y="141" class="p-need"><tspan x="248" dy="0">未使用の確認と使用済みへの</tspan><tspan x="248" dy="15">更新を不可分に実行する</tspan></text><text class="p-section" x="248" y="172">Section 4.1.2</text></g><g class="p-req is-met" data-requirement="issuance" data-name="発行時のクライアントと有効期限を返す"><rect class="p-row" x="216" y="248" width="228" height="56" rx="5"/><circle class="p-ring" cx="232" cy="268" r="9"/><path class="p-tick" d="M227.5,268l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M228.5,264.5l7,7M235.5,264.5l-7,7" pathLength="1"/><text x="248" y="265" class="p-need"><tspan x="248" dy="0">発行時のクライアントと</tspan><tspan x="248" dy="15">有効期限を返す</tspan></text><text class="p-section" x="248" y="296">Section 4.1.3</text></g></g>
+              <g data-for="authentication" hidden><text class="p-doc" x="330" y="31" text-anchor="middle">OpenID Connect Core 1.0</text><g class="p-req is-met" data-requirement="auth_time" data-name="認証した時刻を返す"><rect class="p-row" x="216" y="124" width="228" height="56" rx="5"/><circle class="p-ring" cx="232" cy="144" r="9"/><path class="p-tick" d="M227.5,144l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M228.5,140.5l7,7M235.5,140.5l-7,7" pathLength="1"/><text x="248" y="141" class="p-need"><tspan x="248" dy="0">認証した時刻を返す</tspan></text><text class="p-section" x="248" y="157">Section 2</text></g><g class="p-req is-met" data-requirement="max_age" data-name="max_age を超えた場合は再認証する"><rect class="p-row" x="216" y="248" width="228" height="56" rx="5"/><circle class="p-ring" cx="232" cy="268" r="9"/><path class="p-tick" d="M227.5,268l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M228.5,264.5l7,7M235.5,264.5l-7,7" pathLength="1"/><text x="248" y="265" class="p-need"><tspan x="248" dy="0">max_age を超えた場合は</tspan><tspan x="248" dy="15">再認証する</tspan></text><text class="p-section" x="248" y="296">Section 3.1.2.1</text></g></g>
+              <g data-for="interface" hidden><text class="p-doc" x="330" y="31" text-anchor="middle">OpenID Connect Core 1.0</text><g class="p-req is-met" data-requirement="prompt_none" data-name="prompt=none では画面を表示しない"><rect class="p-row" x="216" y="124" width="228" height="56" rx="5"/><circle class="p-ring" cx="232" cy="144" r="9"/><path class="p-tick" d="M227.5,144l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M228.5,140.5l7,7M235.5,140.5l-7,7" pathLength="1"/><text x="248" y="141" class="p-need"><tspan x="248" dy="0">prompt=none では</tspan><tspan x="248" dy="15">画面を表示しない</tspan></text><text class="p-section" x="248" y="172">Section 3.1.2.1</text></g><g class="p-req is-met" data-requirement="consent" data-name="利用者の許可を得てから結果を返す"><rect class="p-row" x="216" y="248" width="228" height="56" rx="5"/><circle class="p-ring" cx="232" cy="268" r="9"/><path class="p-tick" d="M227.5,268l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M228.5,264.5l7,7M235.5,264.5l-7,7" pathLength="1"/><text x="248" y="265" class="p-need"><tspan x="248" dy="0">利用者の許可を得てから</tspan><tspan x="248" dy="15">結果を返す</tspan></text><text class="p-section" x="248" y="296">Section 3.1.2.4</text></g></g>
+              <g class="p-impl"><path class="c-body" data-for="storage" d="M12,80H180Q188,80 188,88V202L204,197V231L188,226V312Q188,320 180,320H12Q4,320 4,312V88Q4,80 12,80Z"/><path class="c-body" data-for="authentication" d="M12,80H180Q188,80 188,88V198L204,214L188,230V312Q188,320 180,320H12Q4,320 4,312V88Q4,80 12,80Z" hidden/><path class="c-body" data-for="interface" d="M12,80H180Q188,80 188,88V200C198,200 204,206 204,214C204,222 198,228 188,228V312Q188,320 180,320H12Q4,320 4,312V88Q4,80 12,80Z" hidden/>
+              <text x="96" y="106" class="p-impl-name" text-anchor="middle"><tspan x="96" dy="0">PostgreSQL</tspan></text>
+              <g class="p-steps"><g class="p-step"><rect x="16" y="138" width="160" height="30" rx="5"/><text x="96" y="157" text-anchor="middle">トランザクション開始</text></g><path class="p-arrow" d="M96,168V181M93,178L96,181L99,178"/><g class="p-step"><rect x="16" y="182" width="160" height="30" rx="5"/><text x="96" y="201" text-anchor="middle">確認</text></g><path class="p-arrow" d="M96,212V225M93,222L96,225L99,222"/><g class="p-step"><rect x="16" y="226" width="160" height="30" rx="5"/><text x="96" y="245" text-anchor="middle">更新</text></g><path class="p-arrow" d="M96,256V269M93,266L96,269L99,266"/><g class="p-step"><rect x="16" y="270" width="160" height="30" rx="5"/><text x="96" y="289" text-anchor="middle">確定</text></g></g></g>
+              <path class="c-block" d="M624,30H784Q792,30 792,38V346Q792,354 784,354H624Q612,354 612,346V322C622,322 628,317 628,310C628,303 622,298 612,298V228L628,214L612,200V127L628,131V105L612,109V38Q612,30 624,30Z"/>
+              <text class="p-provider" x="710" y="60" text-anchor="middle">OpenID Provider</text>
+              <text class="p-logic" x="710" y="80" text-anchor="middle">規則のロジック</text>
+              <text class="p-socket" x="640" y="123">データの保存</text><text class="p-socket" x="640" y="219">認証方式</text><text class="p-socket" x="640" y="315">画面</text>
+              <path class="p-barrier" d="M406,190V238" hidden/>
+              <g class="p-part" data-part="storage" transform="translate(480 118)"><path class="c-body" d="M8,-26H132V-9L148,-13V13L132,9V26H8Q0,26 0,18V-18Q0,-26 8,-26Z"/><text x="66" y="5.0" class="p-name" text-anchor="middle"><tspan x="66" dy="0">PostgreSQL</tspan></text></g><g class="p-part" data-part="authentication" transform="translate(480 214)"><path class="c-body" d="M8,-26H132V-14L148,0L132,14V26H8Q0,26 0,18V-18Q0,-26 8,-26Z"/><text x="66" y="5.0" class="p-name" text-anchor="middle"><tspan x="66" dy="0">パスキー</tspan></text></g><g class="p-part" data-part="interface" transform="translate(480 310)"><path class="c-body" d="M8,-26H132V-12C142,-12 148,-7 148,0C148,7 142,12 132,12V26H8Q0,26 0,18V-18Q0,-26 8,-26Z"/><text x="66" y="-3.0" class="p-name" text-anchor="middle"><tspan x="66" dy="0">サーバー側の</tspan><tspan x="66" dy="16">描画</tspan></text></g>
+              <path class="p-beam" d="M212,124V244" hidden/>
+              <text class="p-caption" x="96" y="346" text-anchor="middle">選択した実装</text>
+              <text class="p-caption" x="330" y="346" text-anchor="middle">Lyren の型検査</text>
+            </svg>
+            <svg class="art art-narrow p-art" data-layout="narrow" viewBox="0 0 340 556" role="img" aria-label="選択したプラグインの実装を Lyren の型検査で検査し、合格した実装だけを OpenID Provider に接続する図。接続済みの実装は PostgreSQL、パスキー、サーバー側の描画">
+              <rect class="p-paper" x="64" y="172" width="188" height="26" rx="4"/>
+              <rect class="p-paper" x="76" y="178" width="188" height="26" rx="4"/>
+              <path class="p-feed" d="M170,205V216M166,212L170,216L174,212"/>
+              <rect class="p-frame" x="6" y="218" width="328" height="208" rx="8"/>
+              <text class="p-title" x="18" y="238">プラグインの型</text>
+              <text class="p-checker" x="322" y="238" text-anchor="end">Lyren の型検査</text>
+              <path class="p-rule" d="M6,246H334"/>
+              <rect class="p-lane" x="6" y="302" width="328" height="64"/>
+              <path class="p-chevron" d="M163,316l7,7l7,-7M163,334l7,7l7,-7M163,352l7,7l7,-7"/>
+              <path class="p-empty" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H8L12,32H-12L-8,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z" transform="translate(58 470)"/><path class="p-empty" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H13L0,32L-13,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z" transform="translate(170 470)"/><path class="p-empty" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H11C11,28 6,32 0,32C-6,32 -11,28 -11,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z" transform="translate(282 470)"/>
+              <g data-for="storage"><text class="p-doc" x="170" y="195" text-anchor="middle">RFC 6749</text><g class="p-req is-met" data-requirement="atomic" data-name="未使用の確認と使用済みへの更新を不可分に実行する"><rect class="p-row" x="10" y="248" width="320" height="52" rx="5"/><circle class="p-ring" cx="26" cy="268" r="9"/><path class="p-tick" d="M21.5,268l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M22.5,264.5l7,7M29.5,264.5l-7,7" pathLength="1"/><text x="46" y="265" class="p-need"><tspan x="46" dy="0">未使用の確認と使用済みへの更新を</tspan><tspan x="46" dy="15">不可分に実行する</tspan></text><text class="p-section" x="46" y="294">Section 4.1.2</text></g><g class="p-req is-met" data-requirement="issuance" data-name="発行時のクライアントと有効期限を返す"><rect class="p-row" x="10" y="368" width="320" height="52" rx="5"/><circle class="p-ring" cx="26" cy="388" r="9"/><path class="p-tick" d="M21.5,388l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M22.5,384.5l7,7M29.5,384.5l-7,7" pathLength="1"/><text x="46" y="385" class="p-need"><tspan x="46" dy="0">発行時のクライアントと有効期限を返す</tspan></text><text class="p-section" x="46" y="401">Section 4.1.3</text></g></g>
+              <g data-for="authentication" hidden><text class="p-doc" x="170" y="195" text-anchor="middle">OpenID Connect Core 1.0</text><g class="p-req is-met" data-requirement="auth_time" data-name="認証した時刻を返す"><rect class="p-row" x="10" y="248" width="320" height="52" rx="5"/><circle class="p-ring" cx="26" cy="268" r="9"/><path class="p-tick" d="M21.5,268l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M22.5,264.5l7,7M29.5,264.5l-7,7" pathLength="1"/><text x="46" y="265" class="p-need"><tspan x="46" dy="0">認証した時刻を返す</tspan></text><text class="p-section" x="46" y="281">Section 2</text></g><g class="p-req is-met" data-requirement="max_age" data-name="max_age を超えた場合は再認証する"><rect class="p-row" x="10" y="368" width="320" height="52" rx="5"/><circle class="p-ring" cx="26" cy="388" r="9"/><path class="p-tick" d="M21.5,388l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M22.5,384.5l7,7M29.5,384.5l-7,7" pathLength="1"/><text x="46" y="385" class="p-need"><tspan x="46" dy="0">max_age を超えた場合は再認証する</tspan></text><text class="p-section" x="46" y="401">Section 3.1.2.1</text></g></g>
+              <g data-for="interface" hidden><text class="p-doc" x="170" y="195" text-anchor="middle">OpenID Connect Core 1.0</text><g class="p-req is-met" data-requirement="prompt_none" data-name="prompt=none では画面を表示しない"><rect class="p-row" x="10" y="248" width="320" height="52" rx="5"/><circle class="p-ring" cx="26" cy="268" r="9"/><path class="p-tick" d="M21.5,268l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M22.5,264.5l7,7M29.5,264.5l-7,7" pathLength="1"/><text x="46" y="265" class="p-need"><tspan x="46" dy="0">prompt=none では画面を表示しない</tspan></text><text class="p-section" x="46" y="281">Section 3.1.2.1</text></g><g class="p-req is-met" data-requirement="consent" data-name="利用者の許可を得てから結果を返す"><rect class="p-row" x="10" y="368" width="320" height="52" rx="5"/><circle class="p-ring" cx="26" cy="388" r="9"/><path class="p-tick" d="M21.5,388l3,3.500l6,-6.500" pathLength="1"/><path class="p-cross" d="M22.5,384.5l7,7M29.5,384.5l-7,7" pathLength="1"/><text x="46" y="385" class="p-need"><tspan x="46" dy="0">利用者の許可を得てから結果を返す</tspan></text><text class="p-section" x="46" y="401">Section 3.1.2.4</text></g></g>
+              <g class="p-impl"><path class="c-body" data-for="storage" d="M28,2H312Q320,2 320,10V142Q320,150 312,150H178L182,166H158L162,150H28Q20,150 20,142V10Q20,2 28,2Z"/><path class="c-body" data-for="authentication" d="M28,2H312Q320,2 320,10V142Q320,150 312,150H186L170,166L154,150H28Q20,150 20,142V10Q20,2 28,2Z" hidden/><path class="c-body" data-for="interface" d="M28,2H312Q320,2 320,10V142Q320,150 312,150H184C184,160 178,166 170,166C162,166 156,160 156,150H28Q20,150 20,142V10Q20,2 28,2Z" hidden/>
+              <text x="170" y="23" class="p-impl-name" text-anchor="middle"><tspan x="170" dy="0">PostgreSQL</tspan></text>
+              <g class="p-steps"><g class="p-step"><rect x="60" y="34" width="220" height="22" rx="5"/><text x="170" y="49" text-anchor="middle">トランザクション開始</text></g><path class="p-arrow" d="M170,56V63M167,60L170,63L173,60"/><g class="p-step"><rect x="60" y="64" width="220" height="22" rx="5"/><text x="170" y="79" text-anchor="middle">確認</text></g><path class="p-arrow" d="M170,86V93M167,90L170,93L173,90"/><g class="p-step"><rect x="60" y="94" width="220" height="22" rx="5"/><text x="170" y="109" text-anchor="middle">更新</text></g><path class="p-arrow" d="M170,116V123M167,120L170,123L173,120"/><g class="p-step"><rect x="60" y="124" width="220" height="22" rx="5"/><text x="170" y="139" text-anchor="middle">確定</text></g></g></g>
+              <path class="c-block" d="M10,490H50L46,502H70L66,490H157L170,502L183,490H271C271,498 276,502 282,502C288,502 293,498 293,490H330Q338,490 338,498V546Q338,554 330,554H10Q2,554 2,546V498Q2,490 10,490Z"/>
+              <text class="p-socket" x="58" y="520" text-anchor="middle">データの保存</text><text class="p-socket" x="170" y="520" text-anchor="middle">認証方式</text><text class="p-socket" x="282" y="520" text-anchor="middle">画面</text>
+              <text class="p-provider" x="16" y="544">OpenID Provider</text>
+              <text class="p-logic" x="324" y="544" text-anchor="end">規則のロジック</text>
+              <path class="p-barrier" d="M126,310V358" hidden/>
+              <g class="p-part" data-part="storage" transform="translate(58 470)"><path class="c-body" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H8L12,32H-12L-8,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z"/><text x="0" y="4.0" class="p-name" text-anchor="middle"><tspan x="0" dy="0">PostgreSQL</tspan></text></g><g class="p-part" data-part="authentication" transform="translate(170 470)"><path class="c-body" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H13L0,32L-13,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z"/><text x="0" y="4.0" class="p-name" text-anchor="middle"><tspan x="0" dy="0">パスキー</tspan></text></g><g class="p-part" data-part="interface" transform="translate(282 470)"><path class="c-body" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H11C11,28 6,32 0,32C-6,32 -11,28 -11,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z"/><text x="0" y="-3.0" class="p-name" text-anchor="middle"><tspan x="0" dy="0">サーバー側の</tspan><tspan x="0" dy="14">描画</tspan></text></g>
+              <path class="p-beam" d="M6,248V366" hidden/>
+            </svg>
+          </div>
+          <p class="p-result" aria-live="polite">PostgreSQL: 型検査に合格しました。すべての要件を満たすため、接続できます。</p>
+          <figcaption id="plugin-check-caption">プラグインの型検査。図は検査の結果をブラウザ上で再現したもので、Lyren は実行しません。</figcaption>
+        </figure>
+        <h3>要件を含むプラグインの型</h3>
+        <p>プラグインの型は、操作の入出力に加えて、標準仕様の要件を満たすことの証明を含みます。依存型を使用するため、要件には操作の入力と結果の関係を記述できます。</p>
+        <h3>接続前の検出</h3>
+        <p>違反は、テストの実行や本番環境での障害を待たずに、型検査の段階で検出します。検査結果には、満たしていない要件と標準仕様の該当箇所を表示します。</p>
+      </section>
+
+      <section id="rules">
+        <h2>規則の証明</h2>
+        <p>プラグインを接続する規則そのものも、Lyren で証明します。操作を選択すると、要求が規則で判定され、認可コードとトークンの状態が変わります。規則を外すと、成り立たなくなる性質とその反例を確認できます。</p>
+        <figure class="world" aria-labelledby="world-caption">
+          <div class="w-toolbar">
+            <button type="button" class="control w-play" hidden>全体を再生</button>
+          </div>
+          <div class="w-board">
+            <div class="w-top">
+              <svg class="w-docs" viewBox="0 0 216 128" role="img" aria-label="標準仕様: RFC 6749、RFC 7636、OAuth 2.1 Draft 18、OpenID Connect Core 1.0">
+                <g class="w-doc"><rect x="1" y="1" width="178" height="66" rx="5"/><text x="11" y="18">RFC 6749</text><path d="M5,30H120M5,40H150"/></g>
+                <g class="w-doc"><rect x="13" y="21" width="178" height="66" rx="5"/><text x="23" y="38">RFC 7636</text><path d="M17,50H144M17,60H120"/></g>
+                <g class="w-doc"><rect x="25" y="41" width="178" height="66" rx="5"/><text x="35" y="58">OAuth 2.1 Draft 18</text><path d="M29,70H148M29,80H166"/></g>
+                <g class="w-doc"><rect x="37" y="61" width="178" height="66" rx="5"/><text x="47" y="78">OpenID Connect Core 1.0</text><path d="M47,92H190M47,103H164M47,114H178"/></g>
+              </svg>
+              <div class="w-setting">
+                <p class="w-heading" id="world-setting-label">使用済みのコードを別のクライアントが提示したとき</p>
+                <div class="w-segments" role="group" aria-labelledby="world-setting-label" hidden>
+                  <button type="button" class="control" data-setting="reject_only" aria-pressed="true">拒否だけ</button>
+                  <button type="button" class="control" data-setting="revoke_tokens" aria-pressed="false">トークンも失効</button>
+                </div>
+                <p class="w-static">拒否だけ</p>
+              </div>
+            </div>
+            <svg class="w-in" viewBox="0 0 1000 36" preserveAspectRatio="none" aria-hidden="true"><path class="w-in-wide" d="M250,0C250,24 420,12 420,36M750,0C750,24 580,12 580,36"/><path class="w-in-narrow" d="M500,0V36"/></svg>
+            <div class="w-sheet">
+              <p class="w-title">Lyren の規則</p>
+              <ol class="w-flow" aria-label="Lyren の規則">
+              <li class="w-entry"><span class="w-mark" aria-hidden="true"><i class="w-request"></i></span><span class="w-rule">交換の要求</span></li>
+              <li class="w-gate" data-gate="client" data-state="idle">
+                <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
+                <span class="w-rule"><span class="w-rule-name">発行先のクライアントか</span><span class="w-also" hidden>使用済みのコードはトークンも失効</span></span>
+                <span class="w-chip" data-out="client">拒否</span>
+                <button type="button" class="w-toggle" data-rule="client" aria-pressed="false" aria-label="規則を外す: 発行先のクライアントか" hidden><svg viewBox="-10 -10 20 20" aria-hidden="true"><path class="w-minus" d="M-5,0H5"/><path class="w-plus" d="M-5,0H5M0,-5V5"/></svg></button>
+              </li>
+              <li class="w-gate" data-gate="used" data-state="idle">
+                <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
+                <span class="w-rule"><span class="w-rule-name">未使用か</span></span>
+                <span class="w-chip" data-out="used">再提示</span>
+                <button type="button" class="w-toggle" data-rule="used" aria-pressed="false" aria-label="規則を外す: 未使用か" hidden><svg viewBox="-10 -10 20 20" aria-hidden="true"><path class="w-minus" d="M-5,0H5"/><path class="w-plus" d="M-5,0H5M0,-5V5"/></svg></button>
+              </li>
+              <li class="w-gate w-revoke" data-gate="revoke" data-state="idle">
+                <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><circle class="w-key-ring" cx="-4" cy="0" r="5"/><path class="w-key-shaft" d="M1,0H11M8,0V4M11,0V5"/><path class="w-key-slash" d="M-10,8L9,-8"/></svg></span>
+                <span class="w-rule"><span class="w-rule-name">再提示ならトークンを失効</span></span>
+                <button type="button" class="w-toggle" data-rule="revoke" aria-pressed="false" aria-label="規則を外す: 再提示ならトークンを失効" hidden><svg viewBox="-10 -10 20 20" aria-hidden="true"><path class="w-minus" d="M-5,0H5"/><path class="w-plus" d="M-5,0H5M0,-5V5"/></svg></button>
+              </li>
+              <li class="w-gate" data-gate="expiry" data-state="idle">
+                <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
+                <span class="w-rule"><span class="w-rule-name">期限内か</span></span>
+                <span class="w-chip" data-out="expiry">拒否</span>
+                <button type="button" class="w-toggle" data-rule="expiry" aria-pressed="false" aria-label="規則を外す: 期限内か" hidden><svg viewBox="-10 -10 20 20" aria-hidden="true"><path class="w-minus" d="M-5,0H5"/><path class="w-plus" d="M-5,0H5M0,-5V5"/></svg></button>
+              </li>
+              <li class="w-exit" data-gate="otherwise" data-state="idle"><span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><rect x="-9" y="-9" width="18" height="18" rx="4"/><path d="M-4,0L-1,3.500L5,-3.500"/></svg></span><span class="w-rule">交換を許可</span></li>
+              </ol>
+              <div class="w-states">
+                <p class="w-label">認可コード</p>
+                <div class="w-code">
+                  <span class="w-state" data-code="none">未発行</span>
+                  <span class="w-arrow" aria-hidden="true"><span>発行</span></span>
+                  <span class="w-state is-current" data-code="unused" aria-current="true"><span>未使用</span><span class="w-gauge" data-left="2" role="img" aria-label="残り2回"><i></i><i></i></span><span class="w-expired" hidden>期限切れ</span></span>
+                  <span class="w-arrow" aria-hidden="true"><span>交換</span></span>
+                  <span class="w-state" data-code="used">使用済み</span>
+                </div>
+                <p class="w-label">トークン</p>
+                <div class="w-tokens">
+                  <div class="w-state" data-token="active"><span class="w-state-name">有効</span><ul class="w-keys" aria-label="有効"></ul></div>
+                  <span class="w-arrow" aria-hidden="true"><span>失効</span></span>
+                  <div class="w-state" data-token="revoked"><span class="w-state-name">失効</span><ul class="w-keys" aria-label="失効"></ul></div>
+                </div>
+              </div>
+            </div>
+            <div class="w-ops" role="group" aria-label="操作" hidden>
+              <p class="w-title">操作</p>
+            <button type="button" class="control w-op" data-command="issue" data-short="発行"><svg class="w-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3,5H17V8A2,2 0 0 0 17,12V15H3V12A2,2 0 0 0 3,8ZM10,7.5V12.5M7.5,10H12.5"/></svg><span>コードを発行</span></button>
+            <button type="button" class="control w-op" data-command="exchange" data-short="交換"><svg class="w-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3,7H16M13,4L16,7L13,10M17,13H4M7,10L4,13L7,16"/></svg><span>発行先のクライアントが交換</span></button>
+            <button type="button" class="control w-op" data-command="exchange_other" data-short="別の交換"><svg class="w-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="6.500" r="3"/><path d="M1.500,17C1.500,11.500 10.500,11.500 10.500,17M11.500,8H18M15.500,5.500L18,8L15.500,10.500"/></svg><span>別のクライアントが交換</span></button>
+            <button type="button" class="control w-op" data-command="pass_time" data-short="時間"><svg class="w-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10,6V10L13,12"/></svg><span>時間を進める</span></button>
+            </div>
+            <div class="w-proofs">
+              <p class="w-title" id="world-props-label">証明する性質</p>
+              <ul class="w-props" aria-labelledby="world-props-label">
+            <li class="w-prop" data-property="once">
+              <svg class="w-badge" viewBox="-16 -16 32 32" aria-hidden="true"><g class="w-badge-ok"><circle r="13"/><path class="w-tick" d="M-6,0L-2,5L7,-5" pathLength="1"/></g><g class="w-badge-ng"><path d="M-2,-14A13,13 0 0 0 -4,11.500"/><path d="M4,-11.500A13,13 0 0 1 2,14"/><path class="w-x" d="M-5,-5L5,5M5,-5L-5,5"/></g></svg>
+              <span class="w-prop-name">交換は最大1回</span>
+              <span class="visually-hidden w-prop-status">成り立つ</span>
+              <button type="button" class="control w-counter" hidden>反例を再生</button>
+            </li>
+            <li class="w-prop" data-property="expired">
+              <svg class="w-badge" viewBox="-16 -16 32 32" aria-hidden="true"><g class="w-badge-ok"><circle r="13"/><path class="w-tick" d="M-6,0L-2,5L7,-5" pathLength="1"/></g><g class="w-badge-ng"><path d="M-2,-14A13,13 0 0 0 -4,11.500"/><path d="M4,-11.500A13,13 0 0 1 2,14"/><path class="w-x" d="M-5,-5L5,5M5,-5L-5,5"/></g></svg>
+              <span class="w-prop-name">期限切れのコードは状態を変えない</span>
+              <span class="visually-hidden w-prop-status">成り立つ</span>
+              <button type="button" class="control w-counter" hidden>反例を再生</button>
+            </li>
+            <li class="w-prop" data-property="stranger">
+              <svg class="w-badge" viewBox="-16 -16 32 32" aria-hidden="true"><g class="w-badge-ok"><circle r="13"/><path class="w-tick" d="M-6,0L-2,5L7,-5" pathLength="1"/></g><g class="w-badge-ng"><path d="M-2,-14A13,13 0 0 0 -4,11.500"/><path d="M4,-11.500A13,13 0 0 1 2,14"/><path class="w-x" d="M-5,-5L5,5M5,-5L-5,5"/></g></svg>
+              <span class="w-prop-name">ほかのクライアントはトークンを得ない</span>
+              <span class="visually-hidden w-prop-status">成り立つ</span>
+              <button type="button" class="control w-counter" hidden>反例を再生</button>
+            </li>
+            <li class="w-prop" data-property="revoked">
+              <svg class="w-badge" viewBox="-16 -16 32 32" aria-hidden="true"><g class="w-badge-ok"><circle r="13"/><path class="w-tick" d="M-6,0L-2,5L7,-5" pathLength="1"/></g><g class="w-badge-ng"><path d="M-2,-14A13,13 0 0 0 -4,11.500"/><path d="M4,-11.500A13,13 0 0 1 2,14"/><path class="w-x" d="M-5,-5L5,5M5,-5L-5,5"/></g></svg>
+              <span class="w-prop-name">再提示後に有効なトークンは残らない</span>
+              <span class="visually-hidden w-prop-status">成り立つ</span>
+              <button type="button" class="control w-counter" hidden>反例を再生</button>
+            </li>
+              </ul>
+            </div>
+            <div class="w-gen">
+              <svg viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><path class="w-gen-wide" d="M500,0V22M500,22H137Q125,22 125,32V44M500,22H363Q375,22 375,32V44M500,22H738Q750,22 750,32V44"/><path class="w-gen-narrow" d="M500,0V44"/></svg>
+              <span>コード生成</span>
+            </div>
+            <ul class="w-targets">
+              <li class="w-target"><div class="w-block"><span class="w-name">TypeScript の実装</span><code class="w-result">code_issued</code></div></li>
+              <li class="w-target"><div class="w-block"><span class="w-name">Go・Java・Rust・Blood の実装</span><code class="w-result">code_issued</code></div></li>
+              <li class="w-target w-provider"><div class="w-block"><span class="w-name">OpenID Provider</span><span class="w-sub">Lyren の実行ファイル、評価用</span><code class="w-result">code_issued</code></div>
+                <ul class="w-plugs" aria-label="外部の部品"><li>時計</li><li>乱数</li><li>暗号</li><li>TLS</li><li>保存</li></ul>
+              </li>
+            </ul>
+            <div class="w-history" hidden>
+              <p class="w-label" id="world-history-label">操作の履歴</p>
+              <ol class="w-tags" aria-labelledby="world-history-label"></ol>
+              <button type="button" class="control w-restart">最初から</button>
+            </div>
+            <p class="w-message" aria-live="polite" hidden></p>
+          <dl class="w-effects" data-effects="reject_only">
+            <div><dt>利用者</dt><dd>ログイン状態が維持されます。</dd></div>
+            <div><dt>正規のクライアント</dt><dd>トークンを使い続けられますが、コードの漏えいには気付きません。</dd></div>
+            <div><dt>第三者</dt><dd>トークンを取得できず、正規のトークンも失効させられません。</dd></div>
+          </dl>
+          <dl class="w-effects" data-effects="revoke_tokens" hidden>
+            <div><dt>利用者</dt><dd>再度ログインが必要になる場合があります。</dd></div>
+            <div><dt>正規のクライアント</dt><dd>トークンが失効し、認可要求からやり直します。</dd></div>
+            <div><dt>第三者</dt><dd>トークンは取得できませんが、正規のトークンを失効させることができます。</dd></div>
+          </dl>
+          </div>
+          <figcaption id="world-caption">saniwa-lyren の構成。図は規則をブラウザ上で再現したもので、反例は4回以内の操作から探索します。</figcaption>
+        </figure>
+        <h3>規則を正本とする構成</h3>
+        <p>標準仕様の要件を、状態、操作、判定として Lyren で記述します。標準仕様が複数の挙動を認める箇所は設定として定義し、選択による影響も記述します。</p>
+        <p>対象の標準仕様は、RFC 6749、RFC 7636、OpenID Connect Core 1.0 です。正式な標準になる前の OAuth 2.1 の草案にも対応し、2026年12月11日公開の <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a> を参照します。</p>
+        <p>使用済みのコードを別のクライアントが提示したときの既定値は「拒否だけ」です。コードを入手した第三者が、正規のクライアントのトークンを失効させることを防ぎます。この考え方は、不正な要求による失効を避けるという OAuth 2.1 の草案の推奨とも合致すると解釈しています。</p>
+        <h3>操作の順序にまたがる証明</h3>
+        <p>個々の判定に加えて、操作をどの順序で実行しても成り立つ性質を証明します。設定を変更しても成り立つ性質と、特定の設定でだけ成り立つ性質は区別します。</p>
+        <h3>実装の生成と実行</h3>
+        <p>規則から TypeScript、Go、Java、Rust、Blood の実装を生成し、規則と同じ結果を返すことを Lyren の型検査器で検証します。評価用の OpenID Provider は、時計、乱数、暗号、TLS、保存に外部の部品を使用します。</p>
+      </section>
+
+      <section id="reasons">
+        <h2>Lyren を使用する理由</h2>
+        <h3>依存型による証明</h3>
+        <p>証明用の方言では、帰納法を使用して、すべての操作列に関する性質を記述できます。証明のない仮定は、明示的に許可しない限り検査に失敗します。</p>
+        <h3>外部処理の型への明示</h3>
+        <p>実行用の方言では、時計、乱数、通信の使用が関数の型に現れます。この仕組みにより、判定と外部処理を分離します。</p>
+        <h3>値と遷移の制限</h3>
+        <p>値の範囲や状態の遷移を型で制限します。有効期間の上限を定め、使用済みのコードが未使用に戻らないことを保証します。</p>
+      </section>
+
+      <section id="mechanism">
+        <h2>検証方式</h2>
+        <p>検証は、プラグインの型検査、規則の性質、実装の一致の3段階で行います。</p>
+        <h3>プラグインの型検査</h3>
+        <p>プラグインの実装ごとに、要件を満たすことの証明を型検査器で検証します。要件に違反する実装を用意し、型検査器がすべて拒否することもテストします。</p>
+        <h3>規則の性質</h3>
+        <p>初期状態から到達できるすべての状態で不変条件が成り立つことを、帰納法で証明します。規則に誤りを加えたときに対応する証明が失敗することも、ミューテーションテストで確認します。</p>
+        <h3>実装の一致</h3>
+        <p>Lyren では、証明用の方言 <code>dependent</code> と実行用の方言 <code>full</code> がモジュールを共有できません。そのため、各実装の判定結果を表として出力し、証明用の規則と一致することを型検査器で検証します。</p>
+      </section>
+
+      <section id="limits">
+        <h2>検証の対象外</h2>
+        <ul>
+          <li>文字列の比較や時刻の計算など、判定の入力を求める処理</li>
+          <li>判定結果の表を出力するプログラムと、各言語の実行環境</li>
+          <li>時計、乱数、暗号、TLS、保存に使用する外部の部品</li>
+          <li>データベースなどの外部サービスが、公開されている仕様のとおりに動作すること</li>
+        </ul>
+      </section>
+
+      <section id="run">
+        <h2>検証の実行</h2>
+        <p>Lyren の <code>nightly-2026-12-31.244</code> を使用します。インストールスクリプトは、配布物の SHA-256 を検証した後に展開します。</p>
+        <pre tabindex="0" role="group" aria-label="saniwa-lyren を取得するコマンド"><code>git clone https://github.com/saniwa-auth/saniwa-lyren.git
+cd saniwa-lyren</code></pre>
+        <div class="tabs" data-tabs>
+          <div class="tablist" aria-label="実行環境" hidden>
+            <button type="button" id="tab-run-linux" aria-controls="panel-run-linux">Linux (x86_64)</button>
+            <button type="button" id="tab-run-macos" aria-controls="panel-run-macos">macOS (Docker)</button>
+          </div>
+          <div class="tabpanel" id="panel-run-linux">
+            <h4>Linux (x86_64)</h4>
+            <p><code>curl</code>、<code>git</code>、<code>sha256sum</code>、<code>tar</code> が必要です。</p>
+            <pre tabindex="0" role="group" aria-label="Linux で検証を実行するコマンド"><code>sh toolchain/install.sh "$HOME/lyren"
+PATH="$HOME/lyren/lyren-linux-x86_64:$PATH" sh scripts/check.sh</code></pre>
+          </div>
+          <div class="tabpanel" id="panel-run-macos">
+            <h4>macOS (Docker)</h4>
+            <p>Docker、<code>curl</code>、<code>tar</code> と、<code>sha256sum</code> または <code>shasum</code> が必要です。</p>
+            <pre tabindex="0" role="group" aria-label="macOS で検証を実行するコマンド"><code>sh toolchain/install.sh "$HOME/lyren"
+LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
+            <p>検証は、ネットワーク接続を無効にしたコンテナ内で実行されます。</p>
+          </div>
+        </div>
+        <p>すべての検証に成功すると、<code>OK</code> が出力されます。</p>
+      </section>
+    </main>
+  </div>
+  <footer>
+    <p>用語と認可コードフローについては、saniwa-lean ドキュメントの <a href="/ja/#basics">OpenID Connect の基礎</a>を参照してください。</p>
+  </footer>
+</body>
+</html>

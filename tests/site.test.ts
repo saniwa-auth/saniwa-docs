@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const root = new URL("../site/public/", import.meta.url);
-const paths = ["/", "/lyren/"] as const;
+const translations = [["/ja/", "/"], ["/ja/lyren/", "/lyren/"]] as const;
+const paths = translations.flat();
 const pageAt = (path: string): string => readFileSync(new URL(`.${path}index.html`, root), "utf8");
 
 const attribute = (attributes: string, name: string): string | undefined =>
@@ -40,5 +41,20 @@ describe.each(paths)("公開ドキュメントページ %s", (path) => {
         return !existsSync(new URL(`.${file}index.html`, root)) || (id !== undefined && !valuesOf(pageAt(file), "id").includes(id));
       });
     expect(missing).toEqual([]);
+  });
+});
+
+describe.each(translations)("日本語版 %s と英語版 %s", (japanese, english) => {
+  const pages = [pageAt(japanese), pageAt(english)] as const;
+
+  it("同じ id、抜粋、コマンドを持つ", () => {
+    const [ja, en] = pages.map((page) => ({ ids: valuesOf(page, "id"), code: [...page.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gu)].map(([, inner = ""]) => inner) }));
+    expect(en).toEqual(ja);
+  });
+
+  it("lang が正しく、相互にリンクする", () => {
+    expect(pages.map((page) => /<html lang="([^"]*)">/u.exec(page)?.[1])).toEqual(["ja", "en"]);
+    expect(valuesOf(pages[0], "href")).toContain(english);
+    expect(valuesOf(pages[1], "href")).toContain(japanese);
   });
 });
