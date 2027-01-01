@@ -160,6 +160,13 @@ main dd {
   font-size: 0.9rem;
 }
 
+.notice {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
 footer {
   max-width: 68rem;
   margin: 5rem auto 0;
