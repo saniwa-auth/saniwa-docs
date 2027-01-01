@@ -3,7 +3,7 @@ import { prefersStill } from "./ui.js";
 const messages = {
   ja: {
     satisfied: "制約を満たす構成です。",
-    violated: "制約に違反する構成です。実装段階でエラーとして検出します。",
+    violated: "制約に違反する構成です。実装中に型エラーとして検出します。",
     play: "検証の流れを再生",
     stop: "停止",
     separator: "、",

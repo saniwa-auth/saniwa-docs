@@ -58,7 +58,8 @@
 
       <section id="overview">
         <h2>Purpose</h2>
-        <p>saniwa-lean aims to make it possible to build an OpenID Provider that complies with the standards and still leaves implementation choices open.</p>
+        <!-- shared:purpose -->
+        <p>The purpose of this project is to make it possible to build an OpenID Provider that combines conformance to the standards with freedom of implementation.</p>
         <h3>Existing options</h3>
         <dl class="items">
           <dt>IDaaS</dt>
@@ -69,6 +70,7 @@
           <dd>The infrastructure and the implementation can be part of your application. However, you must comply with more than ten RFCs and related specifications yourself.</dd>
         </dl>
         <p>Every option requires knowledge and experience of authentication. With Ory Hydra, for example, you remain responsible for handling login and consent, protecting forms against CSRF, and restricting access to the administrative API. Flaws in the implementation or configuration lead directly to unauthorized logins and data leaks.</p>
+        <!-- /shared:purpose -->
         <h3>Approach of saniwa-lean</h3>
         <p>The goal is to describe the requirements of the standards in a DSL, verify them, and generate the logic of an OpenID Provider from the verified DSL. The generated logic is embedded in your application, so that no separate authorization server is needed. Developers remain free to choose components such as the database and the user interface.</p>
       </section>
@@ -364,6 +366,7 @@ lake test</code></pre>
         <p>The tests use a small model of library loans to verify that the Lean definitions and the intermediate representation produce the same results. CI verifies the SHA-256 checksum of the official Lean distribution and then runs the same commands.</p>
       </section>
 
+      <!-- shared:basics -->
       <section id="basics">
         <h2>OpenID Connect basics</h2>
         <p>In OpenID Connect, an application that uses the login feature is called a client. The client delegates user authentication to an OpenID Provider and receives the result. The standard flow is as follows.</p>
@@ -487,7 +490,7 @@ lake test</code></pre>
                 <div class="after act1 act2">
                   <div class="bubble at2">
                     <p class="bubble-title"><span class="no">8</span> Verify the code and code_verifier</p>
-                    <p>Give the authorization code a short lifetime and allow it to be used only once. Also check that the hash of code_verifier matches code_challenge. A leaked authorization code cannot be exchanged for tokens without code_verifier.</p>
+                    <p>Give the authorization code a short lifetime and allow it to be used only once. Also check that the hash of code_verifier matches code_challenge. A leaked authorization code cannot be exchanged for tokens without code_verifier. Issuing tokens in return for an authorization code in this way is called an authorization code exchange.</p>
                   </div>
                 </div>
               </li>
@@ -544,10 +547,12 @@ lake test</code></pre>
           <p class="visually-hidden" aria-live="polite" data-live></p>
         </figure>
       </section>
+      <!-- /shared:basics -->
 
+      <!-- shared:standards -->
       <section id="standards">
         <h2>Related standards</h2>
-        <p>These are the main standards related to developing an OpenID Provider. The list does not indicate what saniwa-lean supports.</p>
+        <p>These are the main standards related to developing an OpenID Provider. The list does not indicate which of them are supported.</p>
         <dl class="items">
           <dt><a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a></dt>
           <dd>Defines the login flow, the ID Token and UserInfo.</dd>
@@ -569,6 +574,7 @@ lake test</code></pre>
           <dd>Describes the current best security practices for OAuth 2.0.</dd>
         </dl>
       </section>
+      <!-- /shared:standards -->
 
       <section id="related">
         <h2>Related projects</h2>

@@ -44,6 +44,18 @@ describe.each(paths)("公開ドキュメントページ %s", (path) => {
   });
 });
 
+const sharedNames = ["purpose", "basics", "standards"] as const;
+const sharedBlock = (page: string, name: string): string | undefined =>
+  new RegExp(`<!-- shared:${name} -->([\\s\\S]*?)<!-- /shared:${name} -->`, "u").exec(page)?.[1];
+
+describe.each([["/ja/", "/ja/lyren/"], ["/", "/lyren/"]] as const)("Lean 版 %s と Lyren 版 %s", (lean, lyren) => {
+  it.each(sharedNames)("共通部分 %s が両方の版にあり、中身が一致する", (name) => {
+    const block = sharedBlock(pageAt(lean), name);
+    expect(block?.trim()).toBeTruthy();
+    expect(sharedBlock(pageAt(lyren), name)).toBe(block);
+  });
+});
+
 describe.each(translations)("日本語版 %s と英語版 %s", (japanese, english) => {
   const pages = [pageAt(japanese), pageAt(english)] as const;
 
