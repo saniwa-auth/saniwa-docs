@@ -347,8 +347,12 @@
               <p class="v-base">Plugin requirements<span class="v-sub">Defined as types</span></p>
               <ul class="v-lanes" aria-label="Verification based on the plugin requirements">
                 <li class="v-lane">
-                  <p class="v-name">Type checking of plugins</p>
-                  <p>Proof that the implementation meets the requirements</p>
+                  <p class="v-name">Sufficiency of the requirements</p>
+                  <p>Proof that an authorization code is exchanged at most once with any storage method that meets the requirements</p>
+                </li>
+                <li class="v-lane">
+                  <p class="v-name">Type checking of storage methods</p>
+                  <p>Proof that the model of a storage method meets the requirements</p>
                 </li>
               </ul>
             </div>
@@ -371,15 +375,34 @@
             </div>
             <p class="v-checker">Lyren type checker<span class="v-sub">Checks the proofs and the comparison results</span></p>
           </div>
-          <figcaption id="checks-caption">Structure of the verification. The plugin requirements are defined independently of the rules for proofs.</figcaption>
+          <div class="v-map v-apart">
+            <div class="v-group">
+              <p class="v-base">Plugin implementations<span class="v-sub">Not checked by the Lyren type checker</span></p>
+              <ul class="v-lanes" aria-label="Checks of the plugin implementations">
+                <li class="v-lane">
+                  <p class="v-name">Decisions and creation of database requests</p>
+                  <p>Type checkers and verification tools of each programming language</p>
+                </li>
+                <li class="v-lane">
+                  <p class="v-name">Communication with the database</p>
+                  <p>Tests with concurrent access to a real database</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <figcaption id="checks-caption">Structure of the verification. The Lyren type checker checks the results connected by lines. The plugin requirements are defined independently of the rules for proofs.</figcaption>
         </figure>
-        <h3>Type checking of plugins</h3>
-        <p>Implementations that violate the requirements are prepared for testing, and tests confirm that the type checker rejects all of them.</p>
+        <h3>Verification of plugins</h3>
+        <p>The model of a storage method describes in Lyren a method such as a conditional update of a database. The proofs also cover requests that arrive at the same time. They assume that no other operation interrupts a conditional update.</p>
+        <p>The proofs about a model do not guarantee that a plugin implementation is correct. Implementations are therefore checked in other ways, and people confirm that they correspond to the model.</p>
+        <p>Models and implementations that violate the requirements are also prepared to confirm that violations are detected. The Lyren type checker rejects the models. Type checking, verification tools, or tests detect the implementations.</p>
         <h3>Properties of the rules</h3>
-        <p>Invariants are conditions that must always hold, and they are proved by induction. Mutation tests also change the rules to incorrect ones and confirm that the corresponding proof fails. These tests show that the proofs can detect errors in the rules.</p>
+        <p>Invariants are conditions that must always hold, and they are proved by induction. Properties of a single operation are also proved. For example, a request from another client does not change the state.</p>
+        <p>Mutation tests change the rules to incorrect ones and confirm that the corresponding proof fails. These tests show that the proofs can detect errors in the rules.</p>
         <h3>Agreement of the implementations</h3>
         <p>In Lyren, the <code>dependent</code> dialect for proofs and the <code>full</code> dialect for execution cannot share modules, so execution needs an implementation separate from the rules used for the proofs. To detect differences between the two, each implementation outputs its results as a table, which is compared with the results of the rules.</p>
         <p>When an implementation is generated from the rules, the rules read by the generator are written back to Lyren and proved equal to the original rules. This proof covers only how the generator reads the rules, not the code that it writes in each language. The generated code is checked by comparing its results with the rules. Identifier comparison, time comparison, and map updates are implemented for each language and compared on representative inputs. The comparison on representative inputs does not guarantee agreement on other inputs.</p>
+        <p>Mutation tests also change the implementations and the rules read by the generator to incorrect ones, and confirm that the comparison fails.</p>
       </section>
 
       <section id="limits">

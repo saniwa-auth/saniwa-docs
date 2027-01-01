@@ -3397,6 +3397,15 @@ button[aria-disabled="true"] {
   text-align: center;
 }
 
+.v-apart {
+  margin-top: 1.25rem;
+}
+
+.v-apart::before,
+.v-apart .v-group::after {
+  display: none;
+}
+
 @container (min-width: 42rem) {
   .v-group {
     flex-direction: row;
