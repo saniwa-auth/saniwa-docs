@@ -4,20 +4,16 @@ const messages = {
   ja: {
     satisfied: "制約を満たす構成です。",
     violated: "制約に違反する構成です。実装中に型エラーとして検出します。",
-    play: "検証の流れを再生",
     stop: "停止",
     separator: "、",
   },
   en: {
     satisfied: "This configuration satisfies the constraints.",
     violated: "This configuration violates a constraint. It is detected as an error during implementation.",
-    play: "Play verification flow",
     stop: "Stop",
     separator: ", ",
   },
 }[document.documentElement.lang];
-const duration = 7400;
-
 const clamp = (v) => Math.min(Math.max(v, 0), 1);
 const ease = (v) => (v < 0.5 ? 2 * v * v : 1 - 2 * (1 - v) ** 2);
 const span = (t, from, to) => clamp((t - from) / (to - from));
@@ -151,7 +147,7 @@ const setUpSelection = (figure) => {
 };
 
 // t が null のときは完成状態を描く
-const createTimeline = (figure) => {
+const createTimeline = (figure, end) => {
   const all = (selector) => [...figure.querySelectorAll(selector)];
   const requirements = all(".c-req");
   const rules = all(".c-rule");
@@ -163,7 +159,6 @@ const createTimeline = (figure) => {
     return { group, path, dot, index: Number(group.dataset.wire) };
   });
   const steps = all(".c-step");
-  const feeds = all(".c-feed");
   const explored = all(".c-node, .c-edge").map((element) => ({
     element,
     at: 3600 + Number(element.dataset.layer) * 400 + Number(element.dataset.order ?? 0) * 90,
@@ -174,7 +169,7 @@ const createTimeline = (figure) => {
 
   return (t) => {
     const playing = t !== null;
-    const now = playing ? t : duration;
+    const now = playing ? t : end;
     const still = prefersStill();
     const drawn = (p) => (still ? Number(p > 0) : p);
     const line = (element, p) => {
@@ -207,13 +202,8 @@ const createTimeline = (figure) => {
       line(group.querySelector("path"), p);
     }
     for (const element of examples) element.classList.toggle("is-lit", now >= 3600 && now < 5600);
-    for (const group of feeds) {
-      const p = span(now, 5900, 6600);
-      group.classList.toggle("is-lit", p === 1);
-      line(group.querySelector(".c-link"), ease(p));
-    }
     for (const element of pulses) {
-      const p = span(now, 6500, duration);
+      const p = span(now, 3600, 4500);
       element.style.opacity = playing && p > 0 ? String(still ? 0.35 : 0.35 * Math.sin(Math.PI * p)) : "";
     }
   };
@@ -221,24 +211,27 @@ const createTimeline = (figure) => {
 
 const setUpPlayback = (figure) => {
   const button = figure.querySelector(".concept-play");
-  const render = createTimeline(figure);
+  const label = button.textContent;
+  const from = Number(figure.dataset.from);
+  const end = Number(figure.dataset.to);
+  const render = createTimeline(figure, end);
   let frame = null;
   const stop = () => {
     cancelAnimationFrame(frame);
     frame = null;
-    button.textContent = messages.play;
+    button.textContent = label;
     render(null);
   };
   const play = () => {
     const start = performance.now();
     const step = (now) => {
-      const t = Math.max(now - start, 0);
-      if (t >= duration) return stop();
+      const t = from + Math.max(now - start, 0);
+      if (t >= end) return stop();
       render(t);
       frame = requestAnimationFrame(step);
     };
     button.textContent = messages.stop;
-    render(0);
+    render(from);
     frame = requestAnimationFrame(step);
   };
   button.addEventListener("click", () => (frame === null ? play() : stop()));
@@ -249,7 +242,7 @@ const setUpPlayback = (figure) => {
 };
 
 export const setUpConcept = (figure) => {
-  setUpSelection(figure);
-  setUpPlayback(figure);
+  if (figure.querySelector("[data-slot]") !== null) setUpSelection(figure);
+  if (figure.querySelector(".concept-play") !== null) setUpPlayback(figure);
   figure.classList.add("is-ready");
 };
