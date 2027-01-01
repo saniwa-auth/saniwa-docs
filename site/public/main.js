@@ -1,3 +1,4 @@
+import { setUpConcept } from "./concept.js";
 import { setUpSequence } from "./sequence.js";
 
 const controlledBy = (button) => document.getElementById(button.getAttribute("aria-controls"));
@@ -77,3 +78,4 @@ const setUpContents = () => {
 setUpContents();
 for (const root of document.querySelectorAll("[data-tabs]")) setUpTabs(root);
 for (const figure of document.querySelectorAll(".sequence")) setUpSequence(figure);
+for (const figure of document.querySelectorAll(".concept")) setUpConcept(figure);

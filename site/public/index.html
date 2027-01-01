@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>saniwa-lean ドキュメント</title>
-  <meta name="description" content="saniwa-lean は、OpenID Connect の標準仕様を記述する DSL を Lean 4 で開発するプロジェクトです。現在は開発の初期段階です。">
+  <meta name="description" content="saniwa-lean は、OpenID Connect の標準仕様を Lean 4 の DSL で記述し、検証済みのロジックから OpenID Provider を構築するためのプロジェクトです。現在は開発初期です。">
   <meta property="og:title" content="saniwa-lean ドキュメント">
-  <meta property="og:description" content="saniwa-lean は、OpenID Connect の標準仕様を記述する DSL を Lean 4 で開発するプロジェクトです。現在は開発の初期段階です。">
+  <meta property="og:description" content="saniwa-lean は、OpenID Connect の標準仕様を Lean 4 の DSL で記述し、検証済みのロジックから OpenID Provider を構築するためのプロジェクトです。現在は開発初期です。">
   <meta property="og:url" content="https://saniwa.kosui.me/">
   <link rel="canonical" href="https://saniwa.kosui.me/">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
@@ -33,8 +33,9 @@
         <summary>目次</summary>
         <ol>
           <li><a href="#overview">目的</a></li>
-          <li><a href="#status">現在の状態</a></li>
-          <li><a href="#build">ビルドと試験</a></li>
+          <li><a href="#concept">コンセプト</a></li>
+          <li><a href="#status">開発状況</a></li>
+          <li><a href="#build">ビルドとテスト</a></li>
           <li><a href="#basics">OpenID Connect の基礎</a></li>
           <li><a href="#standards">関連する標準仕様</a></li>
           <li><a href="#related">関連プロジェクト</a></li>
@@ -45,30 +46,301 @@
     <main id="main" tabindex="-1">
       <header class="hero">
         <h1>saniwa-lean</h1>
-        <p class="lead">saniwa-lean は、OpenID Connect の標準仕様を記述する DSL を <a href="https://lean-lang.org/">Lean 4</a> で開発するプロジェクトです。</p>
-        <p class="notice">開発の初期段階で、まだ利用できません。</p>
+        <p class="lead">saniwa-lean は、OpenID Connect の標準仕様を <a href="https://lean-lang.org/">Lean 4</a> の DSL で記述し、検証済みのロジックから OpenID Provider を構築するためのプロジェクトです。</p>
+        <p class="notice">開発初期のため、利用可能な機能はありません。</p>
         <p class="note">ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lean">GitHub</a> で、MIT ライセンスのもと公開しています。</p>
       </header>
 
       <section id="overview">
         <h2>目的</h2>
-        <p>OpenID Provider として既製の認証サービスや認証サーバーを導入すると、アカウントの管理方法や画面は製品の仕様に制約されます。一方、自社で開発すると、10本を超える RFC と関連仕様を正しく実装する必要があります。実装の不備は、不正ログインや情報漏洩に直結します。</p>
-        <p>saniwa-lean は、標準仕様を Lean 4 の DSL で記述できるようにすることを目指しています。Lean 4 は、プログラミング言語と定理証明支援系を兼ねています。</p>
+        <p>saniwa-lean の目的は、標準仕様への準拠と実装の自由度を両立した OpenID Provider の構築を可能にすることです。</p>
+        <p>既製の認証基盤では、アカウント管理の方式や画面が製品の仕様に制約されます。自社開発では、10本を超える RFC と関連仕様への準拠が必要です。実装の不備は、不正ログインや情報漏洩に直結します。</p>
+        <p>saniwa-lean は、標準仕様の要件を DSL で記述して検証し、検証済みの DSL から OpenID Provider のロジックを生成する構成を目標としています。データベースや画面などは、開発者が自由に選択できます。</p>
+      </section>
+
+      <section id="concept">
+        <h2>コンセプト</h2>
+        <p>saniwa-lean は、次の構成を目標としています。図に示す機能はいずれも未実装です。</p>
+        <figure class="concept" aria-labelledby="concept-caption">
+          <div class="concept-toolbar">
+            <button type="button" class="control concept-play" hidden>検証の流れを再生</button>
+          </div>
+          <svg class="art art-wide concept-art" viewBox="0 0 780 744" role="img" aria-label="標準仕様の要件を DSL のルールに対応付けて証明とモデル検査で検証し、生成されたロジックに、差し込み口と形の合うプラグインの部品を組み込む図。不変条件の例は、認可コードの使用は1回だけ">
+            <path class="c-zone" d="M12,0H768Q780,0 780,12V340Q780,352 768,352H316Q304,352 304,364V732Q304,744 292,744H12Q0,744 0,732V12Q0,0 12,0Z"/>
+            <text class="c-band" x="32" y="32">標準仕様への準拠を検証する部分</text>
+            <text class="c-band" x="328" y="372">自由に構築する部分</text>
+            <rect class="c-sheet" x="32" y="80" width="176" height="112" rx="6"/>
+            <text class="c-doc" x="44" y="98">RFC 6749</text>
+            <rect class="c-sheet" x="40" y="104" width="176" height="112" rx="6"/>
+            <text class="c-doc" x="52" y="122">RFC 7636</text>
+            <rect class="c-sheet" x="48" y="128" width="176" height="112" rx="6"/>
+            <text class="c-doc" x="60" y="146">OpenID Connect Core</text>
+            <g class="c-req" data-req="0">
+              <rect class="c-mark" x="54" y="156" width="170" height="16"/>
+              <rect class="c-key" x="60" y="162" width="132" height="4" rx="2"/>
+            </g>
+            <g class="c-req" data-req="1">
+              <rect class="c-mark" x="54" y="184" width="170" height="16"/>
+              <rect class="c-key" x="60" y="190" width="148" height="4" rx="2"/>
+            </g>
+            <g class="c-req" data-req="2">
+              <rect class="c-mark" x="54" y="212" width="170" height="16"/>
+              <rect class="c-key" x="60" y="218" width="116" height="4" rx="2"/>
+            </g>
+            <rect class="c-bar" x="60" y="176" width="152" height="4" rx="2"/>
+            <rect class="c-bar" x="60" y="204" width="108" height="4" rx="2"/>
+            <rect class="c-sheet" x="312" y="80" width="160" height="160" rx="6"/>
+            <g class="c-rule" data-rule="0">
+              <rect class="c-mark" x="312" y="100" width="154" height="32"/>
+              <rect class="c-key" x="328" y="108" width="88" height="4" rx="2"/>
+              <rect class="c-key" x="344" y="120" width="72" height="4" rx="2"/>
+            </g>
+            <g class="c-rule" data-rule="1">
+              <rect class="c-mark" x="312" y="148" width="154" height="32"/>
+              <rect class="c-key" x="328" y="156" width="72" height="4" rx="2"/>
+              <rect class="c-key" x="344" y="168" width="96" height="4" rx="2"/>
+            </g>
+            <g class="c-rule" data-rule="2">
+              <rect class="c-mark" x="312" y="196" width="154" height="32"/>
+              <rect class="c-key" x="328" y="204" width="96" height="4" rx="2"/>
+              <rect class="c-key" x="344" y="216" width="56" height="4" rx="2"/>
+            </g>
+            <rect class="c-bar" x="328" y="92" width="56" height="4" rx="2"/>
+            <rect class="c-bar" x="344" y="138" width="80" height="4" rx="2"/>
+            <rect class="c-bar" x="344" y="186" width="64" height="4" rx="2"/>
+            <rect class="c-bar" x="328" y="228" width="40" height="4" rx="2"/>
+            <g class="c-wire" data-wire="0"><path class="c-link" d="M224,164C264,164 272,116 312,116" pathLength="1"/><circle class="c-end c-from" cx="224" cy="164" r="3"/><circle class="c-end c-to" cx="312" cy="116" r="3"/></g>
+            <g class="c-wire" data-wire="1"><path class="c-link" d="M224,192C264,192 272,164 312,164" pathLength="1"/><circle class="c-end c-from" cx="224" cy="192" r="3"/><circle class="c-end c-to" cx="312" cy="164" r="3"/></g>
+            <g class="c-wire" data-wire="2"><path class="c-link" d="M224,220C264,220 272,212 312,212" pathLength="1"/><circle class="c-end c-from" cx="224" cy="220" r="3"/><circle class="c-end c-to" cx="312" cy="212" r="3"/></g>
+            <text class="c-note" x="268" y="66" text-anchor="middle">要件をルールに対応付け</text>
+            <g class="c-step">
+              <path class="c-link" d="M480,160H545" pathLength="1"/>
+              <path class="c-head" d="M553,160l-9,-5v10Z"/>
+            </g>
+            <path class="c-edge" d="M560,160L600,136" data-layer="1"/>
+            <path class="c-edge" d="M560,160L600,184" data-layer="1"/>
+            <path class="c-edge" d="M600,136L640,112" data-layer="2"/>
+            <path class="c-edge" d="M600,136L640,160" data-layer="2"/>
+            <path class="c-edge" d="M600,184L640,160" data-layer="2"/>
+            <path class="c-edge" d="M600,184L640,208" data-layer="2"/>
+            <path class="c-edge" d="M640,112L680,136" data-layer="3"/>
+            <path class="c-edge" d="M640,160L680,136" data-layer="3"/>
+            <path class="c-edge" d="M640,160L680,184" data-layer="3"/>
+            <path class="c-edge" d="M640,208L680,184" data-layer="3"/>
+            <path class="c-edge" d="M680,136L720,160" data-layer="4"/>
+            <path class="c-edge" d="M680,184L720,160" data-layer="4"/>
+            <circle class="c-node" data-layer="0" data-order="0" cx="560" cy="160" r="7"/>
+            <circle class="c-node" data-layer="1" data-order="0" cx="600" cy="136" r="7"/>
+            <circle class="c-node" data-layer="1" data-order="1" cx="600" cy="184" r="7"/>
+            <circle class="c-node" data-layer="2" data-order="0" cx="640" cy="112" r="7"/>
+            <circle class="c-node" data-layer="2" data-order="1" cx="640" cy="160" r="7"/>
+            <circle class="c-node" data-layer="2" data-order="2" cx="640" cy="208" r="7"/>
+            <circle class="c-node" data-layer="3" data-order="0" cx="680" cy="136" r="7"/>
+            <circle class="c-node" data-layer="3" data-order="1" cx="680" cy="184" r="7"/>
+            <circle class="c-node" data-layer="4" data-order="0" cx="720" cy="160" r="7"/>
+            <g class="c-check"><circle cx="722" cy="224" r="14"/><path d="M716,224l4,5l8,-9" pathLength="1"/></g>
+            <g class="c-example">
+              <rect class="c-pill" x="468" y="24" width="300" height="28" rx="14"/>
+              <text class="c-note" x="618" y="43" text-anchor="middle">不変条件の例: 認可コードの使用は1回だけ</text>
+              <path class="c-leader" d="M640,52V81"/>
+            </g>
+            <text class="c-caption" x="128" y="272" text-anchor="middle">標準仕様</text>
+            <text class="c-caption" x="392" y="272" text-anchor="middle">DSL</text>
+            <text class="c-caption" x="640" y="272" text-anchor="middle">証明とモデル検査</text>
+            <text class="c-sub" x="640" y="294" text-anchor="middle">不変条件に違反する操作順序を探索</text>
+            <g class="c-feed">
+              <path class="c-link" d="M640,304V306Q640,316 628,316H166Q154,316 154,328V360" pathLength="1"/>
+              <path class="c-head" d="M154,368l-5,-9h10Z"/>
+            </g>
+            <text class="c-band" x="168" y="343">コード生成</text>
+            <text class="c-sub" x="268" y="343">DSL の評価結果と比較テスト</text>
+            <path class="c-pulse" d="M40,368H296Q304,368 304,376V420C294.67,417.33 285.33,414.67 276,412C276,425.33 276,438.67 276,452C285.33,449.33 294.67,446.67 304,444V524C296.85,524 290.25,527.81 286.68,534C283.11,540.19 283.11,547.81 286.68,554C290.25,560.19 296.85,564 304,564V636C294.67,642.67 285.33,649.33 276,656C276,656 276,656 276,656C285.33,662.67 294.67,669.33 304,676V712Q304,720 296,720H40Q32,720 32,712V376Q32,368 40,368Z"/>
+            <path class="c-block" d="M40,368H296Q304,368 304,376V420C294.67,417.33 285.33,414.67 276,412C276,425.33 276,438.67 276,452C285.33,449.33 294.67,446.67 304,444V524C296.85,524 290.25,527.81 286.68,534C283.11,540.19 283.11,547.81 286.68,554C290.25,560.19 296.85,564 304,564V636C294.67,642.67 285.33,649.33 276,656C276,656 276,656 276,656C285.33,662.67 294.67,669.33 304,676V712Q304,720 296,720H40Q32,720 32,712V376Q32,368 40,368Z"/>
+            <text class="c-block-title" x="154" y="532" text-anchor="middle">生成されたロジック</text>
+            <text class="c-block-sub" x="154" y="560" text-anchor="middle">各プログラミング言語の</text>
+            <text class="c-block-sub" x="154" y="580" text-anchor="middle">実装コード</text>
+            <g class="c-part" data-part="0" data-x="304" data-y="432" data-width="400" data-height="96" data-bad="44" data-away="72" data-fit="0,12 -9.33,14.67 -18.67,17.33 -28,20 -28,6.67 -28,-6.67 -28,-20 -18.67,-17.33 -9.33,-14.67 0,-12" data-clash="0,28 -9.33,28 -18.67,28 -28,28 -28,9.33 -28,-9.33 -28,-28 -18.67,-28 -9.33,-28 0,-28" transform="translate(304 432)">
+              <path class="c-body" d="M0,-48H392Q400,-48 400,-40V40Q400,48 392,48H0V12C-9.33,14.67 -18.67,17.33 -28,20C-28,6.67 -28,-6.67 -28,-20C-18.67,-17.33 -9.33,-14.67 0,-12Z"/>
+              <path class="c-icon" d="M7,-4L-7,-7V7L7,4Z" transform="translate(31 -17)"/>
+              <text class="c-label" x="46" y="-12">データの保存</text>
+              <text class="c-value" x="24" y="24">PostgreSQL</text>
+            </g>
+            <path class="c-cross" data-cross="0" transform="translate(312 432)" d="M-5,-5L5,5M5,-5L-5,5"/>
+            <g class="c-part" data-part="1" data-x="304" data-y="544" data-width="400" data-height="96" data-bad="44" data-away="72" data-fit="0,20 -7.15,20 -13.75,16.19 -17.32,10 -20.89,3.81 -20.89,-3.81 -17.32,-10 -13.75,-16.19 -7.15,-20 0,-20" data-clash="0,28 -9.33,28 -18.67,28 -28,28 -28,9.33 -28,-9.33 -28,-28 -18.67,-28 -9.33,-28 0,-28" transform="translate(304 544)">
+              <path class="c-body" d="M0,-48H392Q400,-48 400,-40V40Q400,48 392,48H0V20C-7.15,20 -13.75,16.19 -17.32,10C-20.89,3.81 -20.89,-3.81 -17.32,-10C-13.75,-16.19 -7.15,-20 0,-20Z"/>
+              <path class="c-icon" d="M4,-8A8,8 0 0 0 4,8Z" transform="translate(31 -17)"/>
+              <text class="c-label" x="46" y="-12">画面</text>
+              <text class="c-value" x="24" y="24">サーバーサイドレンダリング</text>
+            </g>
+            <path class="c-cross" data-cross="1" transform="translate(312 544)" d="M-5,-5L5,5M5,-5L-5,5"/>
+            <g class="c-part" data-part="2" data-x="304" data-y="656" data-width="400" data-height="96" data-bad="44" data-away="72" data-fit="0,20 -9.33,13.33 -18.67,6.67 -28,0 -28,0 -28,0 -28,0 -18.67,-6.67 -9.33,-13.33 0,-20" data-clash="0,28 -9.33,28 -18.67,28 -28,28 -28,9.33 -28,-9.33 -28,-28 -18.67,-28 -9.33,-28 0,-28" transform="translate(304 656)">
+              <path class="c-body" d="M0,-48H392Q400,-48 400,-40V40Q400,48 392,48H0V20C-9.33,13.33 -18.67,6.67 -28,0C-28,0 -28,0 -28,0C-18.67,-6.67 -9.33,-13.33 0,-20Z"/>
+              <path class="c-icon" d="M7,-8L-7,0L7,8Z" transform="translate(31 -17)"/>
+              <text class="c-label" x="46" y="-12">認証方法</text>
+              <text class="c-value" x="24" y="24">パスワード</text>
+            </g>
+            <path class="c-cross" data-cross="2" transform="translate(312 656)" d="M-5,-5L5,5M5,-5L-5,5"/>
+          </svg>
+          <svg class="art art-narrow concept-art" viewBox="0 0 340 396" role="img" aria-label="標準仕様の要件を DSL のルールに対応付けて証明とモデル検査で検証し、生成されたロジックに、差し込み口と形の合うプラグインの部品を組み込む図。不変条件の例は、認可コードの使用は1回だけ">
+            <path class="c-zone" d="M12,0H328Q340,0 340,12V184Q340,196 328,196H104Q92,196 92,208V384Q92,396 80,396H12Q0,396 0,384V12Q0,0 12,0Z"/>
+            <text class="c-band" x="12" y="16">標準仕様への準拠を検証する部分</text>
+            <text class="c-note" x="110" y="35" text-anchor="middle">要件をルールに対応付け</text>
+            <rect class="c-sheet" x="12" y="44" width="64" height="66" rx="4"/>
+            <rect class="c-sheet" x="18" y="50" width="64" height="66" rx="4"/>
+            <rect class="c-sheet" x="24" y="56" width="64" height="66" rx="4"/>
+            <g class="c-req" data-req="0">
+              <rect class="c-mark" x="28" y="63" width="60" height="10"/>
+              <rect class="c-key" x="31" y="66" width="44" height="4" rx="2"/>
+            </g>
+            <g class="c-req" data-req="1">
+              <rect class="c-mark" x="28" y="79" width="60" height="10"/>
+              <rect class="c-key" x="31" y="82" width="50" height="4" rx="2"/>
+            </g>
+            <g class="c-req" data-req="2">
+              <rect class="c-mark" x="28" y="95" width="60" height="10"/>
+              <rect class="c-key" x="31" y="98" width="38" height="4" rx="2"/>
+            </g>
+            <rect class="c-sheet" x="132" y="44" width="68" height="78" rx="4"/>
+            <g class="c-rule" data-rule="0">
+              <rect class="c-mark" x="132" y="53" width="64" height="16"/>
+              <rect class="c-key" x="138" y="56" width="40" height="4" rx="2"/>
+              <rect class="c-key" x="146" y="63" width="34" height="4" rx="2"/>
+            </g>
+            <g class="c-rule" data-rule="1">
+              <rect class="c-mark" x="132" y="75" width="64" height="16"/>
+              <rect class="c-key" x="138" y="78" width="32" height="4" rx="2"/>
+              <rect class="c-key" x="146" y="85" width="42" height="4" rx="2"/>
+            </g>
+            <g class="c-rule" data-rule="2">
+              <rect class="c-mark" x="132" y="97" width="64" height="16"/>
+              <rect class="c-key" x="138" y="100" width="46" height="4" rx="2"/>
+              <rect class="c-key" x="146" y="107" width="28" height="4" rx="2"/>
+            </g>
+            <g class="c-wire" data-wire="0"><path class="c-link" d="M88,68C110,68 110,60 132,60" pathLength="1"/><circle class="c-end c-from" cx="88" cy="68" r="3"/><circle class="c-end c-to" cx="132" cy="60" r="3"/></g>
+            <g class="c-wire" data-wire="1"><path class="c-link" d="M88,84C110,84 110,82 132,82" pathLength="1"/><circle class="c-end c-from" cx="88" cy="84" r="3"/><circle class="c-end c-to" cx="132" cy="82" r="3"/></g>
+            <g class="c-wire" data-wire="2"><path class="c-link" d="M88,100C110,100 110,104 132,104" pathLength="1"/><circle class="c-end c-from" cx="88" cy="100" r="3"/><circle class="c-end c-to" cx="132" cy="104" r="3"/></g>
+            <g class="c-step">
+              <path class="c-link" d="M204,80H229" pathLength="1"/>
+              <path class="c-head" d="M236,80l-9,-5v10Z"/>
+            </g>
+            <path class="c-edge" d="M240,80L260,69" data-layer="1"/>
+            <path class="c-edge" d="M240,80L260,91" data-layer="1"/>
+            <path class="c-edge" d="M260,69L280,58" data-layer="2"/>
+            <path class="c-edge" d="M260,69L280,80" data-layer="2"/>
+            <path class="c-edge" d="M260,91L280,80" data-layer="2"/>
+            <path class="c-edge" d="M260,91L280,102" data-layer="2"/>
+            <path class="c-edge" d="M280,58L300,69" data-layer="3"/>
+            <path class="c-edge" d="M280,80L300,69" data-layer="3"/>
+            <path class="c-edge" d="M280,80L300,91" data-layer="3"/>
+            <path class="c-edge" d="M280,102L300,91" data-layer="3"/>
+            <path class="c-edge" d="M300,69L320,80" data-layer="4"/>
+            <path class="c-edge" d="M300,91L320,80" data-layer="4"/>
+            <circle class="c-node" data-layer="0" data-order="0" cx="240" cy="80" r="4.5"/>
+            <circle class="c-node" data-layer="1" data-order="0" cx="260" cy="69" r="4.5"/>
+            <circle class="c-node" data-layer="1" data-order="1" cx="260" cy="91" r="4.5"/>
+            <circle class="c-node" data-layer="2" data-order="0" cx="280" cy="58" r="4.5"/>
+            <circle class="c-node" data-layer="2" data-order="1" cx="280" cy="80" r="4.5"/>
+            <circle class="c-node" data-layer="2" data-order="2" cx="280" cy="102" r="4.5"/>
+            <circle class="c-node" data-layer="3" data-order="0" cx="300" cy="69" r="4.5"/>
+            <circle class="c-node" data-layer="3" data-order="1" cx="300" cy="91" r="4.5"/>
+            <circle class="c-node" data-layer="4" data-order="0" cx="320" cy="80" r="4.5"/>
+            <g class="c-check"><circle cx="318" cy="111" r="9"/><path d="M314.14,111l2.57,3.21l5.14,-5.79" pathLength="1"/></g>
+            <text class="c-caption" x="52" y="138" text-anchor="middle">標準仕様</text>
+            <text class="c-caption" x="166" y="138" text-anchor="middle">DSL</text>
+            <text class="c-caption" x="280" y="138" text-anchor="middle">検証</text>
+            <g class="c-example">
+              <rect class="c-pill" x="58" y="147" width="270" height="20" rx="10"/>
+              <text class="c-note" x="193" y="161" text-anchor="middle">不変条件の例: 認可コードの使用は1回だけ</text>
+            </g>
+            <g class="c-feed">
+              <path class="c-link" d="M325,80H329Q334,80 334,85V171Q334,176 329,176H55Q50,176 50,181V192" pathLength="1"/>
+              <path class="c-head" d="M50,200l-5,-9h10Z"/>
+            </g>
+            <text class="c-band c-small" x="62" y="191">コード生成</text>
+            <path class="c-pulse" d="M16,200H84Q92,200 92,208V241C86.67,239.33 81.33,237.67 76,236C76,244 76,252 76,260C81.33,258.33 86.67,256.67 92,255V292C87.71,292 83.75,294.29 81.61,298C79.46,301.71 79.46,306.29 81.61,310C83.75,313.71 87.71,316 92,316V348C86.67,352 81.33,356 76,360C76,360 76,360 76,360C81.33,364 86.67,368 92,372V388Q92,396 84,396H16Q8,396 8,388V208Q8,200 16,200Z"/>
+            <path class="c-block" d="M16,200H84Q92,200 92,208V241C86.67,239.33 81.33,237.67 76,236C76,244 76,252 76,260C81.33,258.33 86.67,256.67 92,255V292C87.71,292 83.75,294.29 81.61,298C79.46,301.71 79.46,306.29 81.61,310C83.75,313.71 87.71,316 92,316V348C86.67,352 81.33,356 76,360C76,360 76,360 76,360C81.33,364 86.67,368 92,372V388Q92,396 84,396H16Q8,396 8,388V208Q8,200 16,200Z"/>
+            <text class="c-block-title" x="46" y="220" text-anchor="middle">生成された</text>
+            <text class="c-block-title" x="46" y="237" text-anchor="middle">ロジック</text>
+            <text class="c-block-sub" x="44" y="321" text-anchor="middle">各言語の</text>
+            <text class="c-block-sub" x="44" y="336" text-anchor="middle">実装コード</text>
+            <text class="c-band" x="104" y="214">自由に構築する部分</text>
+            <g class="c-part" data-part="0" data-x="92" data-y="248" data-width="204" data-height="48" data-bad="28" data-away="44" data-fit="0,7 -5.33,8.67 -10.67,10.33 -16,12 -16,4 -16,-4 -16,-12 -10.67,-10.33 -5.33,-8.67 0,-7" data-clash="0,17 -5.33,17 -10.67,17 -16,17 -16,5.67 -16,-5.67 -16,-17 -10.67,-17 -5.33,-17 0,-17" transform="translate(92 248)">
+              <path class="c-body" d="M0,-24H196Q204,-24 204,-16V16Q204,24 196,24H0V7C-5.33,8.67 -10.67,10.33 -16,12C-16,4 -16,-4 -16,-12C-10.67,-10.33 -5.33,-8.67 0,-7Z"/>
+              <path class="c-icon" d="M7,-4L-7,-7V7L7,4Z" transform="translate(16 0) scale(0.8)"/>
+              <text class="c-value" x="30" y="5" data-one="5" data-two="-4"><tspan x="30" dy="0">PostgreSQL</tspan></text>
+            </g>
+            <path class="c-cross" data-cross="0" transform="translate(98 248)" d="M-5,-5L5,5M5,-5L-5,5"/>
+            <g class="c-part" data-part="1" data-x="92" data-y="304" data-width="204" data-height="48" data-bad="28" data-away="44" data-fit="0,12 -4.29,12 -8.25,9.71 -10.39,6 -12.54,2.29 -12.54,-2.29 -10.39,-6 -8.25,-9.71 -4.29,-12 0,-12" data-clash="0,17 -5.33,17 -10.67,17 -16,17 -16,5.67 -16,-5.67 -16,-17 -10.67,-17 -5.33,-17 0,-17" transform="translate(92 304)">
+              <path class="c-body" d="M0,-24H196Q204,-24 204,-16V16Q204,24 196,24H0V12C-4.29,12 -8.25,9.71 -10.39,6C-12.54,2.29 -12.54,-2.29 -10.39,-6C-8.25,-9.71 -4.29,-12 0,-12Z"/>
+              <path class="c-icon" d="M4,-8A8,8 0 0 0 4,8Z" transform="translate(16 0) scale(0.8)"/>
+              <text class="c-value" x="30" y="-4" data-one="5" data-two="-4"><tspan x="30" dy="0">サーバーサイド</tspan><tspan x="30" dy="18">レンダリング</tspan></text>
+            </g>
+            <path class="c-cross" data-cross="1" transform="translate(98 304)" d="M-5,-5L5,5M5,-5L-5,5"/>
+            <g class="c-part" data-part="2" data-x="92" data-y="360" data-width="204" data-height="48" data-bad="28" data-away="44" data-fit="0,12 -5.33,8 -10.67,4 -16,0 -16,0 -16,0 -16,0 -10.67,-4 -5.33,-8 0,-12" data-clash="0,17 -5.33,17 -10.67,17 -16,17 -16,5.67 -16,-5.67 -16,-17 -10.67,-17 -5.33,-17 0,-17" transform="translate(92 360)">
+              <path class="c-body" d="M0,-24H196Q204,-24 204,-16V16Q204,24 196,24H0V12C-5.33,8 -10.67,4 -16,0C-16,0 -16,0 -16,0C-10.67,-4 -5.33,-8 0,-12Z"/>
+              <path class="c-icon" d="M7,-8L-7,0L7,8Z" transform="translate(16 0) scale(0.8)"/>
+              <text class="c-value" x="30" y="5" data-one="5" data-two="-4"><tspan x="30" dy="0">パスワード</tspan></text>
+            </g>
+            <path class="c-cross" data-cross="2" transform="translate(98 360)" d="M-5,-5L5,5M5,-5L-5,5"/>
+          </svg>
+          <div class="concept-switch" role="group" aria-label="プラグインの種類" hidden>
+            <button type="button" class="control" data-switch="0"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-4L-7,-7V7L7,4Z"/></svg>データの保存</button>
+            <button type="button" class="control" data-switch="1"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M4,-8A8,8 0 0 0 4,8Z"/></svg>画面</button>
+            <button type="button" class="control" data-switch="2"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-8L-7,0L7,8Z"/></svg>認証方法</button>
+          </div>
+          <div class="concept-slots">
+            <div class="concept-slot" data-slot>
+              <p class="concept-name"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-4L-7,-7V7L7,4Z"/></svg>データの保存</p>
+              <p class="concept-rule">守るべき制約: 状態の取得から保存までをアトミックに実行する</p>
+              <div class="concept-options" role="group" aria-label="データの保存のプラグイン" hidden>
+                <button type="button" class="control" data-valid="true">PostgreSQL</button>
+                <button type="button" class="control" data-valid="true">DynamoDB</button>
+                <button type="button" class="control" data-valid="false">排他制御のない保存</button>
+              </div>
+            </div>
+            <div class="concept-slot" data-slot>
+              <p class="concept-name"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M4,-8A8,8 0 0 0 4,8Z"/></svg>画面</p>
+              <p class="concept-rule">守るべき制約: フォームの送信元を検証する</p>
+              <div class="concept-options" role="group" aria-label="画面のプラグイン" hidden>
+                <button type="button" class="control" data-valid="true" data-lines="サーバーサイド|レンダリング">サーバーサイド<wbr>レンダリング</button>
+                <button type="button" class="control" data-valid="true" data-lines="シングルページ|アプリケーション">シングルページ<wbr>アプリケーション</button>
+                <button type="button" class="control" data-valid="false">CSRF 対策のない画面</button>
+              </div>
+            </div>
+            <div class="concept-slot" data-slot>
+              <p class="concept-name"><svg class="concept-icon" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M7,-8L-7,0L7,8Z"/></svg>認証方法</p>
+              <p class="concept-rule">守るべき制約: ユーザーを認証した時刻を渡す</p>
+              <div class="concept-options" role="group" aria-label="認証方法のプラグイン" hidden>
+                <button type="button" class="control" data-valid="true">パスワード</button>
+                <button type="button" class="control" data-valid="true">パスキー</button>
+                <button type="button" class="control" data-valid="false">認証時刻を渡さない処理</button>
+              </div>
+            </div>
+          </div>
+          <p class="concept-result" aria-live="polite" hidden></p>
+          <figcaption id="concept-caption">saniwa-lean が目標とする構成</figcaption>
+        </figure>
+        <h3>DSL によるロジックの生成</h3>
+        <p>標準仕様の要件を DSL のルールとして定義し、各プログラミング言語のロジックを生成します。ルールには、根拠となる RFC の該当箇所を関連付けます。単一の DSL から生成することで、言語間の実装差異を防止します。</p>
+        <h3>証明とモデル検査による検証</h3>
+        <p>個々のバリデーションが正しい場合でも、並行操作や攻撃者の介入によって脆弱性が生じることがあります。DSL で定義したルールと状態遷移を対象に、Lean 4 の証明とモデル検査で不変条件を検証します。</p>
+        <h3>プラグインによる拡張</h3>
+        <p>データベース、画面、認証方法は、プラグインとして組み込みます。プラグインが満たすべき制約は型で表現し、違反を実装段階で検出します。</p>
       </section>
 
       <section id="status">
-        <h2>現在の状態</h2>
-        <p>リポジトリにあるのは、ビルド、試験、CI の土台です。DSL と標準仕様の規則は、まだ含まれていません。</p>
+        <h2>開発状況</h2>
+        <p>main ブランチに含まれるのは、ビルド環境、テスト、CI の設定です。DSL と標準仕様のルールは未実装です。</p>
       </section>
 
       <section id="build">
-        <h2>ビルドと試験</h2>
+        <h2>ビルドとテスト</h2>
         <p>Lean 4.37.1 を使用します。バージョンは <code>lean-toolchain</code> ファイルで固定しています。</p>
-        <pre tabindex="0" role="group" aria-label="saniwa-lean をビルドして試験するコマンド"><code>git clone https://github.com/saniwa-auth/saniwa-lean.git
+        <pre tabindex="0" role="group" aria-label="saniwa-lean をビルドしてテストを実行するコマンド"><code>git clone https://github.com/saniwa-auth/saniwa-lean.git
 cd saniwa-lean
 lake build
 lake test</code></pre>
-        <p>現在の試験は、Lean のバージョンとライブラリの読み込みだけを確認します。CI では、Lean の公式配布物の SHA-256 を照合してから同じコマンドを実行します。</p>
+        <p>現在のテストは、Lean のバージョンとライブラリの読み込みを検証します。CI では、Lean の公式配布物の SHA-256 を検証した後に同じコマンドを実行します。</p>
       </section>
 
       <section id="basics">
@@ -254,7 +526,7 @@ lake test</code></pre>
 
       <section id="standards">
         <h2>関連する標準仕様</h2>
-        <p>OpenID Provider の開発に関わる主な標準仕様です。saniwa-lean が対応済みの仕様を示すものではありません。</p>
+        <p>OpenID Provider の開発に関連する主な標準仕様です。saniwa-lean の対応状況を示すものではありません。</p>
         <dl class="items">
           <dt><a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a></dt>
           <dd>ログインの手順、ID Token、UserInfo を規定する仕様です。</dd>
