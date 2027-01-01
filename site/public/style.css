@@ -183,8 +183,9 @@ code {
   border-radius: 6px;
 }
 
-.site-name b {
-  font-weight: inherit;
+/* 小文字の高さの中心を、図形の中心に合わせる */
+.wordmark {
+  transform: translateY(-2.1px);
 }
 
 .site-header .site-name {
@@ -221,11 +222,10 @@ code {
 }
 
 @media (max-width: 22.49rem) {
-  .site-name b {
+  .wordmark {
     position: absolute;
     width: 1px;
     height: 1px;
-    overflow: hidden;
     clip-path: inset(50%);
   }
 }
