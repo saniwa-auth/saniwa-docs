@@ -183,6 +183,10 @@ code {
   border-radius: 6px;
 }
 
+.site-name b {
+  font-weight: inherit;
+}
+
 .site-header .site-name {
   color: var(--text);
   font-size: 1.05rem;
@@ -208,6 +212,16 @@ code {
   }
 
   .site-header a > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 22.49rem) {
+  .site-name b {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1134,14 +1148,6 @@ button[aria-disabled="true"] {
   font-weight: 600;
 }
 
-.art [data-exit="error"] .c-link {
-  stroke: var(--bad);
-}
-
-.art [data-exit="error"] .c-head {
-  fill: var(--bad);
-}
-
 /* 参加者の見出しを固定するので、狭い画面でも経路の文字を省ける */
 @media (max-width: 39.99rem) {
   .sequence.is-enhanced .seq-controls {
@@ -1350,6 +1356,58 @@ button[aria-disabled="true"] {
 .concept-art .c-body {
   fill: var(--soft);
   stroke: var(--accent);
+}
+
+.concept-art .c-switch {
+  display: none;
+}
+
+.concept.is-ready .c-switch {
+  display: block;
+}
+
+.concept-art .c-switch :is(rect, circle) {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.concept-art .c-switch path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.concept-art .c-switch text {
+  fill: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.concept.is-ready .c-part .c-body,
+.agreement.is-ready .a-box {
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 18%));
+}
+
+@media (hover: hover) {
+  .concept.is-ready .c-part:hover .c-switch :is(rect, circle) {
+    fill: var(--accent);
+  }
+
+  .concept.is-ready .c-part:hover .c-switch path {
+    stroke: var(--bg);
+  }
+
+  .concept.is-ready .c-part:hover .c-switch text {
+    fill: var(--bg);
+  }
+
+  .agreement.is-ready .a-cell:hover .a-box {
+    fill: var(--soft);
+    stroke-width: 2.5;
+  }
 }
 
 @media (hover: hover) {
@@ -1629,4 +1687,141 @@ button[aria-disabled="true"] {
   .decision :is(th, td) {
     padding-right: 0.6rem;
   }
+}
+
+.art .a-code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.art .a-cell .a-code {
+  font-size: 11.5px;
+}
+
+.art :is(.a-label, .a-input) {
+  font-size: 13.5px;
+}
+
+.art .a-input {
+  font-weight: 600;
+}
+
+.art-narrow .a-code,
+.art-narrow .a-cell .a-code {
+  font-size: 10px;
+}
+
+.art-narrow :is(.a-label, .a-input) {
+  font-size: 11px;
+}
+
+.art .a-muted {
+  fill: var(--muted);
+}
+
+.art .a-mark {
+  fill: transparent;
+}
+
+.art .a-line.is-selected .a-mark {
+  fill: var(--soft);
+}
+
+.art .a-line.is-broken .a-mark {
+  fill: color-mix(in srgb, var(--bad) 14%, var(--bg));
+}
+
+.art .a-box {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.art .a-sign {
+  fill: var(--accent);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.art-narrow .a-sign {
+  font-size: 14px;
+}
+
+.art .a-cell {
+  outline: none;
+}
+
+.agreement.is-ready .a-cell {
+  cursor: pointer;
+  user-select: none;
+}
+
+.art .a-cell.is-selected .a-box {
+  fill: var(--soft);
+  stroke-width: 2.5;
+}
+
+.art .a-cell:focus-visible .a-box {
+  stroke-width: 4;
+}
+
+.art .a-cell.is-broken .a-box {
+  stroke: var(--bad);
+  stroke-dasharray: 6 4;
+}
+
+.art :is(.a-cell, .a-line).is-broken :is(.a-sign, .a-actual, .a-result) {
+  fill: var(--bad);
+  font-weight: 600;
+}
+
+.art .a-cell.is-waiting .a-box {
+  stroke: var(--line);
+  stroke-dasharray: none;
+}
+
+.art .a-cell.is-waiting .a-values {
+  visibility: hidden;
+}
+
+.art .a-block {
+  fill: var(--accent);
+}
+
+.art .a-verdict.is-broken .a-block {
+  fill: var(--bad);
+}
+
+.art .a-verdict.is-waiting .a-block {
+  fill: var(--muted);
+}
+
+.art .a-verdict.is-waiting .a-verdict-text {
+  visibility: hidden;
+}
+
+.agreement-faults {
+  margin-top: 1rem;
+}
+
+.agreement-faults > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+}
+
+.agreement-faults .control {
+  padding-inline: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.agreement-faults .control[aria-pressed="true"]:not([data-fault="none"]) {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--bad);
+  color: var(--bad);
+}
+
+.agreement.is-broken .concept-result {
+  color: var(--bad);
 }

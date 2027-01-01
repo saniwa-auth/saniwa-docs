@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const root = new URL("../site/public/", import.meta.url);
-const translations = [["/", "/en/"], ["/lyren/", "/en/lyren/"]] as const;
+const translations = [["/ja/", "/"], ["/ja/lyren/", "/lyren/"]] as const;
 const paths = translations.flat();
 const pageAt = (path: string): string => readFileSync(new URL(`.${path}index.html`, root), "utf8");
 

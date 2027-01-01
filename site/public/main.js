@@ -1,3 +1,4 @@
+import { setUpAgreement } from "./agreement.js";
 import { setUpConcept } from "./concept.js";
 import { setUpSequence } from "./sequence.js";
 
@@ -79,3 +80,4 @@ setUpContents();
 for (const root of document.querySelectorAll("[data-tabs]")) setUpTabs(root);
 for (const figure of document.querySelectorAll(".sequence")) setUpSequence(figure);
 for (const figure of document.querySelectorAll(".concept")) setUpConcept(figure);
+for (const figure of document.querySelectorAll(".agreement")) setUpAgreement(figure);

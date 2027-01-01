@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>saniwa-lyren ドキュメント</title>
+  <meta name="description" content="saniwa-lyren は、OAuth 2.0 と OpenID Connect の認可サーバーの規則を Lyren で直接記述する実験的なプロジェクトです。">
+  <meta property="og:title" content="saniwa-lyren ドキュメント">
+  <meta property="og:description" content="saniwa-lyren は、OAuth 2.0 と OpenID Connect の認可サーバーの規則を Lyren で直接記述する実験的なプロジェクトです。">
+  <meta property="og:url" content="https://saniwa.kosui.me/ja/lyren/">
+  <link rel="canonical" href="https://saniwa.kosui.me/ja/lyren/">
+  <link rel="alternate" hreflang="en" href="https://saniwa.kosui.me/lyren/">
+  <link rel="alternate" hreflang="ja" href="https://saniwa.kosui.me/ja/lyren/">
+  <link rel="alternate" hreflang="x-default" href="https://saniwa.kosui.me/lyren/">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div>
+      <a class="site-name" href="/ja/"><img src="/logo.svg" width="32" height="32" alt=""><b>saniwa</b></a>
+      <nav aria-label="サイト">
+        <ul>
+          <li><a href="/ja/">Lean版</a></li>
+          <li><a href="/ja/lyren/" aria-current="page">Lyren版</a></li>
+          <li class="site-language"><a href="/lyren/" lang="en" hreflang="en"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h9M8.5 3v2M11 5c-.8 3.6-3.2 6.400-6.500 8M6 8c1 2.200 3 4 5.500 5M12 21l4.500-10L21 21M13.600 17.500h5.800"/></svg>English</a></li>
+          <li><a href="https://github.com/saniwa-auth/saniwa-lyren"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="toc" aria-label="目次">
+      <details open>
+        <summary>目次</summary>
+        <ol>
+          <li><a href="#overview">目的</a></li>
+          <li><a href="#concept">コンセプト</a></li>
+          <li><a href="#status">開発状況</a></li>
+          <li><a href="#decision">検証対象</a></li>
+          <li><a href="#mechanism">検証方式</a></li>
+          <li><a href="#limits">検証の対象外</a></li>
+          <li><a href="#run">検証の実行</a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <header class="hero">
+        <h1>saniwa-lyren</h1>
+        <p class="lead">saniwa-lyren は、OAuth 2.0 と OpenID Connect の認可サーバーの規則を <a href="https://github.com/lyren-lang/lyren">Lyren</a> で直接記述する実験的なプロジェクトです。証明と実装の両方を Lyren で記述することを目標としています。</p>
+        <p class="notice">開発初期のため、認可サーバーとしては利用できません。</p>
+        <p class="note">ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lyren">GitHub</a> で、MIT ライセンスのもと公開しています。</p>
+      </header>
+
+      <section id="overview">
+        <h2>目的</h2>
+        <p>saniwa-lyren の目的は、認可サーバーの規則の証明と実装を、いずれも Lyren で記述することです。</p>
+        <p>仕様の検証と実装に異なる言語を使用すると、検証した内容と実行されるプログラムに差異が生じることがあります。Lyren は、証明と実行用のプログラムの両方を記述できます。そのため、両者の一致を同じ言語で検証できます。</p>
+        <p>標準仕様への準拠を検証するという目標は、<a href="/ja/">saniwa-lean</a> と共通です。saniwa-lean は、Lean 4 の DSL から各プログラミング言語のロジックを生成する構成を目標としています。saniwa-lyren は DSL とコード生成を使用せず、規則を Lyren で直接記述します。</p>
+      </section>
+
+      <section id="concept">
+        <h2>コンセプト</h2>
+        <p>図は、実装済みの検証を示します。入力を選択すると2つの結果を比較できます。実装に誤りを加えると、証明が拒否される様子を確認できます。</p>
+        <figure class="agreement" aria-labelledby="agreement-caption">
+          <div class="concept-toolbar">
+            <button type="button" class="control agreement-play" hidden>検証を再生</button>
+          </div>
+          <svg class="art art-wide agreement-art" viewBox="0 0 780 606" role="group" aria-label="証明用の定義と実行用の実装が、8通りの入力をそれぞれ判定する図。すべての結果が一致すると、型検査器が証明を受理する">
+            <rect class="c-zone" width="780" height="606" rx="8"/>
+            <rect class="c-sheet" x="24" y="24" width="354" height="162" rx="6"/>
+            <text class="c-caption" x="40" y="52">証明用の定義</text>
+            <text class="a-code a-muted" x="362" y="52" text-anchor="end">dependent</text>
+            <g class="a-line" data-side="spec" data-rule="client" data-x="201" data-y="81.5"><rect class="a-mark" x="29" y="68" width="344" height="25" rx="3"/><text class="a-label" x="40" y="86.36">異なるクライアント</text><text class="a-code a-result" x="362" y="86.36" text-anchor="end">reject</text></g>
+            <g class="a-line" data-side="spec" data-rule="code" data-x="201" data-y="108.5"><rect class="a-mark" x="29" y="95" width="344" height="25" rx="3"/><text class="a-label" x="40" y="113.36">使用済みのコード</text><text class="a-code a-result" x="362" y="113.36" text-anchor="end">report_replay</text></g>
+            <g class="a-line" data-side="spec" data-rule="lifetime" data-x="201" data-y="135.5"><rect class="a-mark" x="29" y="122" width="344" height="25" rx="3"/><text class="a-label" x="40" y="140.36">期限切れのコード</text><text class="a-code a-result" x="362" y="140.36" text-anchor="end">reject</text></g>
+            <g class="a-line" data-side="spec" data-rule="otherwise" data-x="201" data-y="162.5"><rect class="a-mark" x="29" y="149" width="344" height="25" rx="3"/><text class="a-label" x="40" y="167.36">上記以外</text><text class="a-code a-result" x="362" y="167.36" text-anchor="end">redeem</text></g>
+            <rect class="c-sheet" x="402" y="24" width="354" height="162" rx="6"/>
+            <text class="c-caption" x="418" y="52">実行用の実装</text>
+            <text class="a-code a-muted" x="740" y="52" text-anchor="end">full</text>
+            <g class="a-line" data-side="runtime" data-rule="client" data-x="579" data-y="81.5"><rect class="a-mark" x="407" y="68" width="344" height="25" rx="3"/><text class="a-label" x="418" y="86.36">異なるクライアント</text><text class="a-code a-result" x="740" y="86.36" text-anchor="end">reject</text></g>
+            <g class="a-line" data-side="runtime" data-rule="code" data-x="579" data-y="108.5"><rect class="a-mark" x="407" y="95" width="344" height="25" rx="3"/><text class="a-label" x="418" y="113.36">使用済みのコード</text><text class="a-code a-result" x="740" y="113.36" text-anchor="end">report_replay</text></g>
+            <g class="a-line" data-side="runtime" data-rule="lifetime" data-x="579" data-y="135.5"><rect class="a-mark" x="407" y="122" width="344" height="25" rx="3"/><text class="a-label" x="418" y="140.36">期限切れのコード</text><text class="a-code a-result" x="740" y="140.36" text-anchor="end">reject</text></g>
+            <g class="a-line" data-side="runtime" data-rule="otherwise" data-x="579" data-y="162.5"><rect class="a-mark" x="407" y="149" width="344" height="25" rx="3"/><text class="a-label" x="418" y="167.36">上記以外</text><text class="a-code a-result" x="740" y="167.36" text-anchor="end">redeem</text></g>
+            <path class="c-link" d="M201,186V228"/><path class="c-head" d="M201,236l-4,-8h8Z"/>
+            <path class="c-link" d="M579,186V228"/><path class="c-head" d="M579,236l-4,-8h8Z"/>
+            <text class="c-band" x="390" y="220" text-anchor="middle">入力を選択して比較</text>
+            <g class="a-cell" data-cell="0" data-x="111" data-y="295" aria-label="同じクライアント、未使用、期限内"><rect class="a-box" x="24" y="242" width="174" height="106" rx="6"/><text class="a-input" x="36" y="265">同じクライアント</text><text class="a-label" x="36" y="285">未使用 / 期限内</text><g class="a-values"><text class="a-sign" x="186" y="266" text-anchor="end">=</text><text class="a-code a-muted" x="36" y="312">spec</text><text class="a-code" x="93" y="312">redeem</text><text class="a-code a-muted" x="36" y="334">runtime</text><text class="a-code a-actual" x="93" y="334">redeem</text></g></g>
+            <g class="a-cell" data-cell="1" data-x="111" data-y="413" aria-label="同じクライアント、未使用、期限切れ"><rect class="a-box" x="24" y="360" width="174" height="106" rx="6"/><text class="a-input" x="36" y="383">同じクライアント</text><text class="a-label" x="36" y="403">未使用 / 期限切れ</text><g class="a-values"><text class="a-sign" x="186" y="384" text-anchor="end">=</text><text class="a-code a-muted" x="36" y="430">spec</text><text class="a-code" x="93" y="430">reject</text><text class="a-code a-muted" x="36" y="452">runtime</text><text class="a-code a-actual" x="93" y="452">reject</text></g></g>
+            <g class="a-cell" data-cell="2" data-x="297" data-y="295" aria-label="同じクライアント、使用済み、期限内"><rect class="a-box" x="210" y="242" width="174" height="106" rx="6"/><text class="a-input" x="222" y="265">同じクライアント</text><text class="a-label" x="222" y="285">使用済み / 期限内</text><g class="a-values"><text class="a-sign" x="372" y="266" text-anchor="end">=</text><text class="a-code a-muted" x="222" y="312">spec</text><text class="a-code" x="279" y="312">report_replay</text><text class="a-code a-muted" x="222" y="334">runtime</text><text class="a-code a-actual" x="279" y="334">report_replay</text></g></g>
+            <g class="a-cell" data-cell="3" data-x="297" data-y="413" aria-label="同じクライアント、使用済み、期限切れ"><rect class="a-box" x="210" y="360" width="174" height="106" rx="6"/><text class="a-input" x="222" y="383">同じクライアント</text><text class="a-label" x="222" y="403">使用済み / 期限切れ</text><g class="a-values"><text class="a-sign" x="372" y="384" text-anchor="end">=</text><text class="a-code a-muted" x="222" y="430">spec</text><text class="a-code" x="279" y="430">report_replay</text><text class="a-code a-muted" x="222" y="452">runtime</text><text class="a-code a-actual" x="279" y="452">report_replay</text></g></g>
+            <g class="a-cell" data-cell="4" data-x="483" data-y="295" aria-label="異なるクライアント、未使用、期限内"><rect class="a-box" x="396" y="242" width="174" height="106" rx="6"/><text class="a-input" x="408" y="265">異なるクライアント</text><text class="a-label" x="408" y="285">未使用 / 期限内</text><g class="a-values"><text class="a-sign" x="558" y="266" text-anchor="end">=</text><text class="a-code a-muted" x="408" y="312">spec</text><text class="a-code" x="465" y="312">reject</text><text class="a-code a-muted" x="408" y="334">runtime</text><text class="a-code a-actual" x="465" y="334">reject</text></g></g>
+            <g class="a-cell" data-cell="5" data-x="483" data-y="413" aria-label="異なるクライアント、未使用、期限切れ"><rect class="a-box" x="396" y="360" width="174" height="106" rx="6"/><text class="a-input" x="408" y="383">異なるクライアント</text><text class="a-label" x="408" y="403">未使用 / 期限切れ</text><g class="a-values"><text class="a-sign" x="558" y="384" text-anchor="end">=</text><text class="a-code a-muted" x="408" y="430">spec</text><text class="a-code" x="465" y="430">reject</text><text class="a-code a-muted" x="408" y="452">runtime</text><text class="a-code a-actual" x="465" y="452">reject</text></g></g>
+            <g class="a-cell" data-cell="6" data-x="669" data-y="295" aria-label="異なるクライアント、使用済み、期限内"><rect class="a-box" x="582" y="242" width="174" height="106" rx="6"/><text class="a-input" x="594" y="265">異なるクライアント</text><text class="a-label" x="594" y="285">使用済み / 期限内</text><g class="a-values"><text class="a-sign" x="744" y="266" text-anchor="end">=</text><text class="a-code a-muted" x="594" y="312">spec</text><text class="a-code" x="651" y="312">reject</text><text class="a-code a-muted" x="594" y="334">runtime</text><text class="a-code a-actual" x="651" y="334">reject</text></g></g>
+            <g class="a-cell" data-cell="7" data-x="669" data-y="413" aria-label="異なるクライアント、使用済み、期限切れ"><rect class="a-box" x="582" y="360" width="174" height="106" rx="6"/><text class="a-input" x="594" y="383">異なるクライアント</text><text class="a-label" x="594" y="403">使用済み / 期限切れ</text><g class="a-values"><text class="a-sign" x="744" y="384" text-anchor="end">=</text><text class="a-code a-muted" x="594" y="430">spec</text><text class="a-code" x="651" y="430">reject</text><text class="a-code a-muted" x="594" y="452">runtime</text><text class="a-code a-actual" x="651" y="452">reject</text></g></g>
+            <path class="c-link" d="M390,472V500"/><path class="c-head" d="M390,508l-4,-8h8Z"/>
+            <g class="a-verdict"><rect class="a-block" x="200" y="512" width="380" height="74" rx="6"/><text class="c-block-sub" x="390" y="542" text-anchor="middle">型検査器</text><text class="c-block-title a-verdict-text" x="390" y="567" text-anchor="middle">証明を受理</text></g>
+          </svg>
+          <svg class="art art-narrow agreement-art" viewBox="0 0 340 698" role="group" aria-label="証明用の定義と実行用の実装が、8通りの入力をそれぞれ判定する図。すべての結果が一致すると、型検査器が証明を受理する">
+            <rect class="c-zone" width="340" height="698" rx="6"/>
+            <rect class="c-sheet" x="10" y="10" width="320" height="112" rx="6"/>
+            <text class="c-caption" x="20" y="30">証明用の定義</text>
+            <text class="a-code a-muted" x="320" y="30" text-anchor="end">dependent</text>
+            <g class="a-line" data-side="spec" data-rule="client" data-x="170" data-y="49.5"><rect class="a-mark" x="15" y="40" width="310" height="17" rx="3"/><text class="a-label" x="20" y="52.92">異なるクライアント</text><text class="a-code a-result" x="320" y="52.92" text-anchor="end">reject</text></g>
+            <g class="a-line" data-side="spec" data-rule="code" data-x="170" data-y="68.5"><rect class="a-mark" x="15" y="59" width="310" height="17" rx="3"/><text class="a-label" x="20" y="71.92">使用済みのコード</text><text class="a-code a-result" x="320" y="71.92" text-anchor="end">report_replay</text></g>
+            <g class="a-line" data-side="spec" data-rule="lifetime" data-x="170" data-y="87.5"><rect class="a-mark" x="15" y="78" width="310" height="17" rx="3"/><text class="a-label" x="20" y="90.92">期限切れのコード</text><text class="a-code a-result" x="320" y="90.92" text-anchor="end">reject</text></g>
+            <g class="a-line" data-side="spec" data-rule="otherwise" data-x="170" data-y="106.5"><rect class="a-mark" x="15" y="97" width="310" height="17" rx="3"/><text class="a-label" x="20" y="109.92">上記以外</text><text class="a-code a-result" x="320" y="109.92" text-anchor="end">redeem</text></g>
+            <rect class="c-sheet" x="10" y="132" width="320" height="112" rx="6"/>
+            <text class="c-caption" x="20" y="152">実行用の実装</text>
+            <text class="a-code a-muted" x="320" y="152" text-anchor="end">full</text>
+            <g class="a-line" data-side="runtime" data-rule="client" data-x="170" data-y="171.5"><rect class="a-mark" x="15" y="162" width="310" height="17" rx="3"/><text class="a-label" x="20" y="174.92">異なるクライアント</text><text class="a-code a-result" x="320" y="174.92" text-anchor="end">reject</text></g>
+            <g class="a-line" data-side="runtime" data-rule="code" data-x="170" data-y="190.5"><rect class="a-mark" x="15" y="181" width="310" height="17" rx="3"/><text class="a-label" x="20" y="193.92">使用済みのコード</text><text class="a-code a-result" x="320" y="193.92" text-anchor="end">report_replay</text></g>
+            <g class="a-line" data-side="runtime" data-rule="lifetime" data-x="170" data-y="209.5"><rect class="a-mark" x="15" y="200" width="310" height="17" rx="3"/><text class="a-label" x="20" y="212.92">期限切れのコード</text><text class="a-code a-result" x="320" y="212.92" text-anchor="end">reject</text></g>
+            <g class="a-line" data-side="runtime" data-rule="otherwise" data-x="170" data-y="228.5"><rect class="a-mark" x="15" y="219" width="310" height="17" rx="3"/><text class="a-label" x="20" y="231.92">上記以外</text><text class="a-code a-result" x="320" y="231.92" text-anchor="end">redeem</text></g>
+            <path class="c-link" d="M170,244V274"/><path class="c-head" d="M170,280l-3,-6h6Z"/>
+            <text class="c-band" x="182" y="267">入力を選択して比較</text>
+            <g class="a-cell" data-cell="0" data-x="88" data-y="321" aria-label="同じクライアント、未使用、期限内"><rect class="a-box" x="10" y="284" width="156" height="74" rx="6"/><text class="a-input" x="18" y="300">同じクライアント</text><text class="a-label" x="18" y="314">未使用 / 期限内</text><g class="a-values"><text class="a-sign" x="158" y="301" text-anchor="end">=</text><text class="a-code a-muted" x="18" y="332">spec</text><text class="a-code" x="66" y="332">redeem</text><text class="a-code a-muted" x="18" y="348">runtime</text><text class="a-code a-actual" x="66" y="348">redeem</text></g></g>
+            <g class="a-cell" data-cell="1" data-x="252" data-y="321" aria-label="同じクライアント、未使用、期限切れ"><rect class="a-box" x="174" y="284" width="156" height="74" rx="6"/><text class="a-input" x="182" y="300">同じクライアント</text><text class="a-label" x="182" y="314">未使用 / 期限切れ</text><g class="a-values"><text class="a-sign" x="322" y="301" text-anchor="end">=</text><text class="a-code a-muted" x="182" y="332">spec</text><text class="a-code" x="230" y="332">reject</text><text class="a-code a-muted" x="182" y="348">runtime</text><text class="a-code a-actual" x="230" y="348">reject</text></g></g>
+            <g class="a-cell" data-cell="2" data-x="88" data-y="403" aria-label="同じクライアント、使用済み、期限内"><rect class="a-box" x="10" y="366" width="156" height="74" rx="6"/><text class="a-input" x="18" y="382">同じクライアント</text><text class="a-label" x="18" y="396">使用済み / 期限内</text><g class="a-values"><text class="a-sign" x="158" y="383" text-anchor="end">=</text><text class="a-code a-muted" x="18" y="414">spec</text><text class="a-code" x="66" y="414">report_replay</text><text class="a-code a-muted" x="18" y="430">runtime</text><text class="a-code a-actual" x="66" y="430">report_replay</text></g></g>
+            <g class="a-cell" data-cell="3" data-x="252" data-y="403" aria-label="同じクライアント、使用済み、期限切れ"><rect class="a-box" x="174" y="366" width="156" height="74" rx="6"/><text class="a-input" x="182" y="382">同じクライアント</text><text class="a-label" x="182" y="396">使用済み / 期限切れ</text><g class="a-values"><text class="a-sign" x="322" y="383" text-anchor="end">=</text><text class="a-code a-muted" x="182" y="414">spec</text><text class="a-code" x="230" y="414">report_replay</text><text class="a-code a-muted" x="182" y="430">runtime</text><text class="a-code a-actual" x="230" y="430">report_replay</text></g></g>
+            <g class="a-cell" data-cell="4" data-x="88" data-y="485" aria-label="異なるクライアント、未使用、期限内"><rect class="a-box" x="10" y="448" width="156" height="74" rx="6"/><text class="a-input" x="18" y="464">異なるクライアント</text><text class="a-label" x="18" y="478">未使用 / 期限内</text><g class="a-values"><text class="a-sign" x="158" y="465" text-anchor="end">=</text><text class="a-code a-muted" x="18" y="496">spec</text><text class="a-code" x="66" y="496">reject</text><text class="a-code a-muted" x="18" y="512">runtime</text><text class="a-code a-actual" x="66" y="512">reject</text></g></g>
+            <g class="a-cell" data-cell="5" data-x="252" data-y="485" aria-label="異なるクライアント、未使用、期限切れ"><rect class="a-box" x="174" y="448" width="156" height="74" rx="6"/><text class="a-input" x="182" y="464">異なるクライアント</text><text class="a-label" x="182" y="478">未使用 / 期限切れ</text><g class="a-values"><text class="a-sign" x="322" y="465" text-anchor="end">=</text><text class="a-code a-muted" x="182" y="496">spec</text><text class="a-code" x="230" y="496">reject</text><text class="a-code a-muted" x="182" y="512">runtime</text><text class="a-code a-actual" x="230" y="512">reject</text></g></g>
+            <g class="a-cell" data-cell="6" data-x="88" data-y="567" aria-label="異なるクライアント、使用済み、期限内"><rect class="a-box" x="10" y="530" width="156" height="74" rx="6"/><text class="a-input" x="18" y="546">異なるクライアント</text><text class="a-label" x="18" y="560">使用済み / 期限内</text><g class="a-values"><text class="a-sign" x="158" y="547" text-anchor="end">=</text><text class="a-code a-muted" x="18" y="578">spec</text><text class="a-code" x="66" y="578">reject</text><text class="a-code a-muted" x="18" y="594">runtime</text><text class="a-code a-actual" x="66" y="594">reject</text></g></g>
+            <g class="a-cell" data-cell="7" data-x="252" data-y="567" aria-label="異なるクライアント、使用済み、期限切れ"><rect class="a-box" x="174" y="530" width="156" height="74" rx="6"/><text class="a-input" x="182" y="546">異なるクライアント</text><text class="a-label" x="182" y="560">使用済み / 期限切れ</text><g class="a-values"><text class="a-sign" x="322" y="547" text-anchor="end">=</text><text class="a-code a-muted" x="182" y="578">spec</text><text class="a-code" x="230" y="578">reject</text><text class="a-code a-muted" x="182" y="594">runtime</text><text class="a-code a-actual" x="230" y="594">reject</text></g></g>
+            <path class="c-link" d="M170,608V626"/><path class="c-head" d="M170,632l-3,-6h6Z"/>
+            <g class="a-verdict"><rect class="a-block" x="40" y="634" width="260" height="54" rx="6"/><text class="c-block-sub" x="170" y="657" text-anchor="middle">型検査器</text><text class="c-block-title a-verdict-text" x="170" y="676" text-anchor="middle">証明を受理</text></g>
+          </svg>
+          <div class="agreement-faults" hidden>
+            <p class="concept-name">実装に誤りを加える</p>
+            <div role="group" aria-label="実装に加える誤り">
+              <button type="button" class="control" data-fault="none">誤りなし</button>
+              <button type="button" class="control" data-fault="lifetime">期限切れのコードを許可</button>
+              <button type="button" class="control" data-fault="code">使用済みのコードを許可</button>
+              <button type="button" class="control" data-fault="client">異なるクライアントを許可</button>
+            </div>
+          </div>
+          <p class="concept-result" aria-live="polite" hidden></p>
+          <figcaption id="agreement-caption">saniwa-lyren の一致の検証と、ミューテーションテストの3つの誤り。図は判定をブラウザ上で再現したもので、Lyren は実行しません。</figcaption>
+        </figure>
+        <h3>規則の直接記述</h3>
+        <p>標準仕様の規則を Lyren の関数として記述します。実行用の関数は、コード生成を介さずにそのままコンパイルして実行します。</p>
+        <h3>証明用の定義を正本とする構成</h3>
+        <p>仕様の正本は証明用の定義です。この定義が標準仕様の要件を満たすことを、Lyren で証明することを目標としています。現在の証明の対象は、実行用の実装との一致だけです。</p>
+        <h3>実装との一致の検証</h3>
+        <p>証明用の定義と実行用の実装が同じ結果を返すことを、すべての入力について検証します。実装だけを変更して差異が生じた場合は、CI で検出します。</p>
+      </section>
+
+      <section id="status">
+        <h2>開発状況</h2>
+        <p>実装済みの機能は、認可コードとトークンの交換可否を判定する関数1つと、その検証です。</p>
+      </section>
+
+      <section id="decision">
+        <h2>検証対象</h2>
+        <p>RFC 6749 は、認可コードの再利用について次のように規定しています。</p>
+        <blockquote lang="en" cite="https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2">
+          <p>If an authorization code is used more than once, the authorization server MUST deny the request</p>
+        </blockquote>
+        <p class="source"><a href="https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2">RFC 6749 Section 4.1.2</a></p>
+        <p>判定関数は、クライアントの一致、認可コードの使用状況、有効期限の3つを入力とし、次の結果を返します。</p>
+        <div class="decision" tabindex="0" role="group" aria-label="判定の一覧">
+          <table>
+            <thead><tr><th scope="col">クライアント</th><th scope="col">使用状況</th><th scope="col">有効期限</th><th scope="col">結果</th></tr></thead>
+            <tbody>
+              <tr><td>発行先と異なる</td><td>任意</td><td>任意</td><td><code>reject</code></td></tr>
+              <tr><td>発行先と同じ</td><td>使用済み</td><td>任意</td><td><code>report_replay</code></td></tr>
+              <tr><td>発行先と同じ</td><td>未使用</td><td>期限内</td><td><code>redeem</code></td></tr>
+              <tr><td>発行先と同じ</td><td>未使用</td><td>期限切れ</td><td><code>reject</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>redeem</code> は交換の許可、<code>report_replay</code> は使用済みの認可コードの再提示、<code>reject</code> は拒否を表します。</p>
+      </section>
+
+      <section id="mechanism">
+        <h2>検証方式</h2>
+        <p>Lyren には、証明用の <code>dependent</code> と実行用の <code>full</code> という2つの方言があります。方言間でモジュールを共有できないため、判定関数を方言ごとに実装しています。仕様の正本は証明用の定義です。</p>
+        <figure class="excerpt"><figcaption><a href="https://github.com/saniwa-auth/saniwa-lyren/blob/d93384540d9b827c4737f57cd337a830ac0d3695/spec/redemption.lyr">spec/redemption.lyr</a></figcaption><pre tabindex="0" role="group" aria-label="spec/redemption.lyr の抜粋" data-source="saniwa-lyren/spec/redemption.lyr"><code>let {pub} decide : code_status -&gt; client_match -&gt; timeliness -&gt; redemption :=
+  | s c t -&gt;
+    elim (| (m : client_match) -&gt; redemption) (
+      elim (| (u : code_status) -&gt; redemption) (
+        elim (| (l : timeliness) -&gt; redemption) redeem reject t
+      ) report_replay s
+    ) reject c</code></pre></figure>
+        <figure class="excerpt"><figcaption><a href="https://github.com/saniwa-auth/saniwa-lyren/blob/d93384540d9b827c4737f57cd337a830ac0d3695/runtime/redemption.lyr">runtime/redemption.lyr</a></figcaption><pre tabindex="0" role="group" aria-label="runtime/redemption.lyr の抜粋" data-source="saniwa-lyren/runtime/redemption.lyr"><code>let {pub} decide : code_status -&gt; client_match -&gt; timeliness -&gt; redemption :=
+  | s c t -&gt; match c with
+    | different_client -&gt; reject
+    | same_client -&gt; match s with
+      | code_redeemed -&gt; report_replay
+      | code_unused -&gt; match t with
+        | in_time -&gt; redeem
+        | expired -&gt; reject</code></pre></figure>
+        <p>2つの実装の一致は、次の手順で検証します。</p>
+        <ol>
+          <li>実行用のプログラムが、8通りの全入力に対する判定結果を計算します。</li>
+          <li>プログラムが、判定結果を <code>dependent</code> の表として出力します。</li>
+          <li>Lyren の型検査器が、表と証明用の定義が一致することの証明を検証します。</li>
+        </ol>
+        <p>検証の有効性は、ミューテーションテストで確認します。実行用の判定関数に誤りを加える3つのパッチを個別に適用し、型検査器がすべてを拒否することを検証します。これらの検証は CI で自動実行します。</p>
+      </section>
+
+      <section id="limits">
+        <h2>検証の対象外</h2>
+        <ul>
+          <li>文字列の比較や時刻の計算など、サーバーが判定関数の入力を求める処理</li>
+          <li>判定結果の表を出力するプログラムの正当性</li>
+          <li>入力値の列挙の網羅性。値は手動で列挙しており、列挙にない値は検証されません</li>
+          <li>認可コードの交換が最大1回であることなど、複数の状態遷移にわたる性質</li>
+        </ul>
+      </section>
+
+      <section id="run">
+        <h2>検証の実行</h2>
+        <p>Lyren の <code>nightly-2026-12-31.244</code> を使用します。インストールスクリプトは、配布物の SHA-256 を検証した後に展開します。</p>
+        <pre tabindex="0" role="group" aria-label="saniwa-lyren を取得するコマンド"><code>git clone https://github.com/saniwa-auth/saniwa-lyren.git
+cd saniwa-lyren</code></pre>
+        <div class="tabs" data-tabs>
+          <div class="tablist" aria-label="実行環境" hidden>
+            <button type="button" id="tab-run-linux" aria-controls="panel-run-linux">Linux (x86_64)</button>
+            <button type="button" id="tab-run-macos" aria-controls="panel-run-macos">macOS (Docker)</button>
+          </div>
+          <div class="tabpanel" id="panel-run-linux">
+            <h4>Linux (x86_64)</h4>
+            <p><code>curl</code>、<code>git</code>、<code>sha256sum</code>、<code>tar</code> が必要です。</p>
+            <pre tabindex="0" role="group" aria-label="Linux で検証を実行するコマンド"><code>sh toolchain/install.sh "$HOME/lyren"
+PATH="$HOME/lyren/lyren-linux-x86_64:$PATH" sh scripts/check.sh</code></pre>
+          </div>
+          <div class="tabpanel" id="panel-run-macos">
+            <h4>macOS (Docker)</h4>
+            <p>Docker、<code>curl</code>、<code>tar</code> と、<code>sha256sum</code> または <code>shasum</code> が必要です。</p>
+            <pre tabindex="0" role="group" aria-label="macOS で検証を実行するコマンド"><code>sh toolchain/install.sh "$HOME/lyren"
+LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
+            <p>検証は、ネットワーク接続を無効にしたコンテナ内で実行されます。</p>
+          </div>
+        </div>
+        <p>すべての検証に成功すると、<code>OK</code> が出力されます。</p>
+      </section>
+    </main>
+  </div>
+  <footer>
+    <p>用語と認可コードフローについては、saniwa-lean ドキュメントの <a href="/ja/#basics">OpenID Connect の基礎</a>を参照してください。</p>
+  </footer>
+</body>
+</html>

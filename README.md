@@ -1,6 +1,6 @@
 # saniwa-docs
 
-Documentation site for [saniwa-lean](https://github.com/saniwa-auth/saniwa-lean), published at https://saniwa.kosui.me. A subpage at `/lyren/` covers [saniwa-lyren](https://github.com/saniwa-auth/saniwa-lyren). The pages are in Japanese, and their English versions are under `/en/`.
+Documentation site for [saniwa-lean](https://github.com/saniwa-auth/saniwa-lean), published at https://saniwa.kosui.me. A subpage at `/lyren/` covers [saniwa-lyren](https://github.com/saniwa-auth/saniwa-lyren). The pages are in English, and their Japanese versions are under `/ja/`.
 
 Development of the original [saniwa](https://github.com/iwasa-kosui/saniwa) has ended. Its successor is saniwa-lean. Using the original saniwa in production is not recommended.
 
@@ -16,7 +16,7 @@ The Japanese and English pages are separate HTML files. Update both in the same 
 
 ## Code excerpts
 
-The code excerpts in the `/lyren/` and `/en/lyren/` pages are copied from saniwa-lyren. Each caption links to the source file at the commit it was copied from. When the source changes, update the excerpt and the link together.
+The code excerpts in the `/lyren/` and `/ja/lyren/` pages are copied from saniwa-lyren. Each caption links to the source file at the commit it was copied from. When the source changes, update the excerpt and the link together.
 
 ## Origin
 
