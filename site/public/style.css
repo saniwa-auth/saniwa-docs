@@ -131,11 +131,14 @@ code {
 .site-header > div {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.75rem;
   max-width: 68rem;
   margin: 0 auto;
   padding: 0 1rem;
+}
+
+.site-header nav {
+  flex: 1;
 }
 
 .site-header ul {
@@ -172,6 +175,10 @@ code {
   font-weight: 600;
 }
 
+.site-header .site-language {
+  margin-left: auto;
+}
+
 .site-name img {
   border-radius: 6px;
 }
@@ -183,6 +190,23 @@ code {
 }
 
 @media (max-width: 39.99rem) {
+  .site-header > div {
+    gap: 0.75rem;
+  }
+
+  .site-header ul {
+    gap: 0.65rem;
+  }
+
+  .site-header a {
+    font-size: 0.85rem;
+  }
+
+  .site-name img {
+    width: 28px;
+    height: 28px;
+  }
+
   .site-header a > span {
     position: absolute;
     width: 1px;

@@ -2,6 +2,7 @@ import { Playback } from "./sequence-state.js";
 import { boxIn, clearDots, prefersStill, toButton, travel } from "./ui.js";
 
 const travelTime = 600;
+const messages = { ja: { play: "再生", pause: "一時停止" }, en: { play: "Play", pause: "Pause" } }[document.documentElement.lang];
 
 const createFold = (bubble, narrow) => {
   const title = bubble.querySelector(".bubble-title");
@@ -75,7 +76,7 @@ export const setUpSequence = (figure) => {
   };
 
   const label = () => {
-    control("play").textContent = playback.playing ? "一時停止" : "再生";
+    control("play").textContent = playback.playing ? messages.pause : messages.play;
     control("prev").setAttribute("aria-disabled", String(playback.step === null || playback.step === 0));
     control("next").setAttribute("aria-disabled", String(playback.step === steps.length - 1));
     control("overview").setAttribute("aria-disabled", String(playback.step === null));

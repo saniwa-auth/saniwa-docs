@@ -1,8 +1,21 @@
 import { prefersStill } from "./ui.js";
 
-const satisfied = "制約を満たす構成です。";
-const violated = "制約に違反する構成です。実装段階でエラーとして検出します。";
-const playLabel = "検証の流れを再生";
+const messages = {
+  ja: {
+    satisfied: "制約を満たす構成です。",
+    violated: "制約に違反する構成です。実装段階でエラーとして検出します。",
+    play: "検証の流れを再生",
+    stop: "停止",
+    separator: "、",
+  },
+  en: {
+    satisfied: "This configuration satisfies the constraints.",
+    violated: "This configuration violates a constraint. It is detected as an error during implementation.",
+    play: "Play verification flow",
+    stop: "Stop",
+    separator: ", ",
+  },
+}[document.documentElement.lang];
 const duration = 7400;
 
 const clamp = (v) => Math.min(Math.max(v, 0), 1);
@@ -114,7 +127,7 @@ const setUpSelection = (figure) => {
       for (const part of slot.parts) part.show(lines, isBroken);
     });
     figure.classList.toggle("is-broken", broken.length > 0);
-    result.textContent = broken.length === 0 ? satisfied : `${broken.map(({ name }) => name).join("、")}: ${violated}`;
+    result.textContent = broken.length === 0 ? messages.satisfied : `${broken.map(({ name }) => name).join(messages.separator)}: ${messages.violated}`;
     return selection;
   };
   let selection = show(slots.map(() => 0));
@@ -213,7 +226,7 @@ const setUpPlayback = (figure) => {
   const stop = () => {
     cancelAnimationFrame(frame);
     frame = null;
-    button.textContent = playLabel;
+    button.textContent = messages.play;
     render(null);
   };
   const play = () => {
@@ -224,7 +237,7 @@ const setUpPlayback = (figure) => {
       render(t);
       frame = requestAnimationFrame(step);
     };
-    button.textContent = "停止";
+    button.textContent = messages.stop;
     render(0);
     frame = requestAnimationFrame(step);
   };
