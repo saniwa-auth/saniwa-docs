@@ -1,8 +1,8 @@
 const freeze = Object.freeze;
 
 export const commandNames = freeze(["issue", "exchange", "exchange_other", "pass_time"]);
-export const checkNames = freeze(["client", "used", "expiry"]);
-export const ruleNames = freeze([...checkNames, "revoke"]);
+export const gateNames = freeze(["client", "values", "used", "expiry"]);
+export const ruleNames = freeze(["client", "used", "expiry", "revoke"]);
 export const maxOperations = 8;
 
 const searchDepth = 4;
@@ -10,6 +10,10 @@ const lifetime = 2;
 const issuedTo = "app";
 const presenters = freeze({ exchange: issuedTo, exchange_other: "other" });
 const events = freeze({ redeem: "code_exchanged", report_replay: "replay_detected", reject_grant: "no_event" });
+const requirements = freeze({
+  oauth_2_1: freeze({ redirectUri: "optional", pkce: "required" }),
+  oauth_2_0: freeze({ redirectUri: "required", pkce: "conditional" }),
+});
 
 const worldOf = (clock, code, tokens) => freeze({ clock, code, tokens: freeze(tokens) });
 const codeOf = (client, expiresAt, status) => freeze({ client, expiresAt, status });
@@ -33,9 +37,7 @@ const evolve = freeze({
 
 const decide = (rules, world, presenter) => {
   const { code, clock } = world;
-  if (rules.removed !== "client" && presenter !== code.client) {
-    return verdict(code.status === "used" && rules.setting === "revoke_tokens" ? "report_replay" : "reject_grant", "client");
-  }
+  if (rules.removed !== "client" && presenter !== code.client) return verdict("reject_grant", "client");
   if (rules.removed !== "used" && code.status === "used") return verdict("report_replay", "used");
   if (rules.removed !== "expiry" && clock >= code.expiresAt) return verdict("reject_grant", "expiry");
   return verdict("redeem", "otherwise");
@@ -65,23 +67,25 @@ const redeemOutcome = (command, before) => {
 };
 
 const replayOutcome = (rules, command) => {
-  const base = command === "exchange_other" ? "replayed_other" : "replayed";
-  return rules.removed === "revoke" ? `${base}_kept` : base;
+  if (rules.removed === "revoke") return "replayed_kept";
+  return command === "exchange_other" ? "replayed_other" : "replayed";
 };
 
 export const World = freeze({
   initial: () => worldOf(0, null, []),
-  rules: (setting = "reject_only", removed = null) => freeze({ setting, removed }),
+  rules: (setting = "oauth_2_1", removed = null) => freeze({ setting, removed }),
   step: (rules, before, command) => {
     const { decision, decidedBy, event } = judge(rules, before, command);
     const after = evolve[event](before, rules, presenters[command]);
     return freeze({ command, decision, decidedBy, event, before, after });
   },
+  requirements: (setting) => requirements[setting],
   expired,
   remaining,
   trace: (rules, step) => {
-    const stoppedAt = step === null || step.decidedBy === null ? null : checkNames.indexOf(step.decidedBy);
-    const gate = (name, index) => {
+    const stoppedAt = step === null || step.decidedBy === null ? null : gateNames.indexOf(step.decidedBy);
+    const gate = (name) => {
+      const index = gateNames.indexOf(name);
       if (rules.removed === name) return "open";
       if (stoppedAt === null) return "idle";
       if (stoppedAt === -1 || index < stoppedAt) return "passed";
@@ -92,9 +96,10 @@ export const World = freeze({
       return step?.event === "replay_detected" ? "fired" : "idle";
     };
     return freeze({
-      client: gate("client", 0),
-      used: gate("used", 1),
-      expiry: gate("expiry", 2),
+      client: gate("client"),
+      values: gate("values"),
+      used: gate("used"),
+      expiry: gate("expiry"),
       revoke: revoke(),
       otherwise: step?.decision === "redeem" ? "passed" : "idle",
     });
@@ -120,8 +125,10 @@ export const properties = freeze({
   once: (steps) => steps.filter((step) => step.event === "code_exchanged").length <= 1,
   expired: (steps) => steps.every((step) => !presentsExpired(step) || step.before === step.after),
   stranger: (steps) => steps.every((step) => step.after.tokens.every((token) => token.client === step.after.code.client)),
-  revoked: (steps) =>
-    steps.every((step) => step.event !== "replay_detected" || step.after.tokens.every((token) => token.status === "revoked")),
+  revoked: (steps) => {
+    const replayed = steps.findIndex((step) => step.event === "replay_detected");
+    return replayed === -1 || steps.slice(replayed).every((step) => step.after.tokens.every((token) => token.status === "revoked"));
+  },
 });
 
 export const propertyNames = freeze(Object.keys(properties));
@@ -161,7 +168,7 @@ const full = (session) => session.position >= maxOperations;
 const at = (session, position) => sessionOf([...session.commands], position, session.setting, session.removed);
 
 export const Session = freeze({
-  initial: () => sessionOf(["issue"], 1, "reject_only", null),
+  initial: () => sessionOf(["issue"], 1, "oauth_2_1", null),
   rules: rulesOf,
   steps: (session) => run(rulesOf(session), session.commands.slice(0, session.position)),
   full,

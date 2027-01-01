@@ -174,12 +174,12 @@
                 <g class="w-doc"><rect x="37" y="61" width="178" height="66" rx="5"/><text x="47" y="78">OpenID Connect Core 1.0</text><path d="M47,92H190M47,103H164M47,114H178"/></g>
               </svg>
               <div class="w-setting">
-                <p class="w-heading" id="world-setting-label">When another client presents a used code</p>
+                <p class="w-heading" id="world-setting-label">Client setting</p>
                 <div class="w-segments" role="group" aria-labelledby="world-setting-label" hidden>
-                  <button type="button" class="control" data-setting="reject_only" aria-pressed="true">Reject only</button>
-                  <button type="button" class="control" data-setting="revoke_tokens" aria-pressed="false">Also revoke tokens</button>
+                  <button type="button" class="control" data-setting="oauth_2_1" aria-pressed="true">OAuth 2.1</button>
+                  <button type="button" class="control" data-setting="oauth_2_0" aria-pressed="false">OAuth 2.0</button>
                 </div>
-                <p class="w-static">Reject only</p>
+                <p class="w-static">OAuth 2.1</p>
               </div>
             </div>
             <svg class="w-in" viewBox="0 0 1000 36" preserveAspectRatio="none" aria-hidden="true"><path class="w-in-wide" d="M250,0C250,24 420,12 420,36M750,0C750,24 580,12 580,36"/><path class="w-in-narrow" d="M500,0V36"/></svg>
@@ -189,9 +189,13 @@
               <li class="w-entry"><span class="w-mark" aria-hidden="true"><i class="w-request"></i></span><span class="w-rule">Exchange request</span></li>
               <li class="w-gate" data-gate="client" data-state="idle">
                 <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
-                <span class="w-rule"><span class="w-rule-name">Issued to this client?</span><span class="w-also" hidden>A used code also revokes tokens</span></span>
+                <span class="w-rule"><span class="w-rule-name">Issued to this client?</span></span>
                 <span class="w-chip" data-out="client">Deny</span>
                 <button type="button" class="w-toggle" data-rule="client" aria-pressed="false" aria-label="Remove the rule: Issued to this client?" hidden><svg viewBox="-10 -10 20 20" aria-hidden="true"><path class="w-minus" d="M-5,0H5"/><path class="w-plus" d="M-5,0H5M0,-5V5"/></svg></button>
+              </li>
+              <li class="w-gate w-values" data-gate="values" data-state="idle">
+                <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
+                <span class="w-rule"><span class="w-rule-name">Do the values match?</span><span class="w-needs" data-when="oauth_2_1"><span class="w-need">redirect_uri optional</span><span class="w-need">PKCE required</span></span><span class="w-needs" data-when="oauth_2_0" hidden><span class="w-need">redirect_uri required</span><span class="w-need">PKCE conditional</span></span></span>
               </li>
               <li class="w-gate" data-gate="used" data-state="idle">
                 <span class="w-mark" aria-hidden="true"><svg viewBox="-14 -14 28 28"><path class="w-post" d="M-10,0V11M-13,11H-7"/><g class="w-boom"><rect x="-10" y="-3" width="23" height="6" rx="2"/><path d="M-3,-3L-6,3M3,-3L0,3M9,-3L6,3"/></g></svg></span>
@@ -282,25 +286,27 @@
               <button type="button" class="control w-restart">Start over</button>
             </div>
             <p class="w-message" aria-live="polite" hidden></p>
-          <dl class="w-effects" data-effects="reject_only">
-            <div><dt>User</dt><dd>The user stays signed in.</dd></div>
-            <div><dt>Client</dt><dd>The client keeps its tokens and receives no sign that the code leaked.</dd></div>
-            <div><dt>Third party</dt><dd>A third party gets no token and cannot revoke the client&#39;s tokens.</dd></div>
+          <dl class="w-effects" data-when="oauth_2_1">
+            <div><dt><code>redirect_uri</code></dt><dd>It can be omitted from the token request.</dd></div>
+            <div><dt>PKCE</dt><dd>It is required for every client.</dd></div>
           </dl>
-          <dl class="w-effects" data-effects="revoke_tokens" hidden>
-            <div><dt>User</dt><dd>The user may have to sign in again.</dd></div>
-            <div><dt>Client</dt><dd>The client loses its tokens and starts a new authorization request.</dd></div>
-            <div><dt>Third party</dt><dd>A third party gets no token but can revoke the client&#39;s tokens.</dd></div>
+          <dl class="w-effects" data-when="oauth_2_0" hidden>
+            <div><dt><code>redirect_uri</code></dt><dd>It is required in the token request.</dd></div>
+            <div><dt>PKCE</dt><dd>A confidential client can omit it when it uses a nonce.</dd></div>
           </dl>
           </div>
           <figcaption id="world-caption">The architecture of saniwa-lyren. The figure reproduces the rules in the browser and searches for counterexamples within 4 operations.</figcaption>
         </figure>
         <h3>Rules as the single source</h3>
-        <p>The requirements of the standards are written in Lyren as states, operations, and decisions. Where the standards allow more than one behavior, the choice is defined as a setting together with its effects.</p>
+        <p>The requirements of the standards are written in Lyren as states, operations, and decisions. Requirements that differ between versions of the standards are defined as settings.</p>
         <p>The target standards are RFC 6749, RFC 7636, and OpenID Connect Core 1.0. saniwa-lyren also supports the OAuth 2.1 draft, which is not yet a formal standard, and refers to <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a>, published on December 11, 2026.</p>
-        <p>When another client presents a used code, the default is “Reject only”. This prevents a third party that obtained the code from revoking the tokens of the legitimate client. We interpret this as consistent with the draft’s recommendation to avoid revocation caused by invalid requests.</p>
+        <p>When another client presents a used code, the request is rejected and the issued tokens are kept. This prevents a third party that obtained the code from revoking the tokens of the legitimate client. We interpret this as consistent with the draft’s recommendation to avoid revocation caused by invalid requests.</p>
+        <h3>Settings per client</h3>
+        <p>Each client uses either the OAuth 2.0 setting or the OAuth 2.1 setting. The OAuth 2.1 setting applies when none is specified.</p>
+        <p>The setting changes how <code>redirect_uri</code> in the token request and PKCE are handled. Under the OAuth 2.0 setting, <code>redirect_uri</code> is required, and a confidential client can omit PKCE when it uses a <code>nonce</code>. Under the OAuth 2.1 setting, <code>redirect_uri</code> can be omitted and PKCE is required. All other rules are the same under both settings.</p>
+        <p>This division is a policy of saniwa-lyren and does not match the standards exactly. RFC 6749 requires <code>redirect_uri</code> in the token request only if the authorization request included it, and it does not define PKCE. The OAuth 2.1 draft allows confidential clients that meet certain conditions to omit PKCE.</p>
         <h3>Proofs across operations</h3>
-        <p>In addition to individual decisions, properties are proved for every order of operations. Properties that hold under every setting are kept separate from those that hold only under a particular one.</p>
+        <p>In addition to individual decisions, properties are proved for every order of operations. The proved properties hold under both settings.</p>
         <h3>Generated and running implementations</h3>
         <p>Implementations in TypeScript, Go, Java, Rust, and Blood are generated from the rules, and the Lyren type checker verifies that they return the same results. The OpenID Provider for evaluation uses external components for the clock, randomness, cryptography, TLS, and storage.</p>
       </section>
