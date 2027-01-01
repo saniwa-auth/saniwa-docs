@@ -369,12 +369,6 @@ figcaption {
   position: relative;
 }
 
-@media (min-width: 1080px) {
-  .sequence {
-    margin-right: calc(-1 * clamp(0rem, (100vw - 68rem) / 2 + 1rem, 11rem));
-  }
-}
-
 .sequence > figcaption {
   margin-bottom: 0.5rem;
 }
@@ -1278,12 +1272,6 @@ button[aria-disabled="true"] {
 
 .concept {
   margin: 1.5rem 0;
-}
-
-@media (min-width: 1080px) {
-  .concept {
-    margin-right: calc(-1 * clamp(0px, (100vw - 68rem) / 2 + 1rem, 28px));
-  }
 }
 
 .concept-toolbar {
