@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>saniwa-lyren documentation</title>
-  <meta name="description" content="saniwa-lyren is a project to build an OpenID Provider in Lyren that accepts only plugins that pass the required verification.">
+  <meta name="description" content="saniwa-lyren writes the rules of an authorization server in Lyren, proves their properties, and generates TypeScript and Rust from them.">
   <meta property="og:title" content="saniwa-lyren documentation">
-  <meta property="og:description" content="saniwa-lyren is a project to build an OpenID Provider in Lyren that accepts only plugins that pass the required verification.">
+  <meta property="og:description" content="saniwa-lyren writes the rules of an authorization server in Lyren, proves their properties, and generates TypeScript and Rust from them.">
   <meta property="og:url" content="https://saniwa.kosui.me/">
   <meta property="og:image" content="https://saniwa.kosui.me/social-preview.png">
   <meta property="og:image:width" content="1280">
@@ -43,10 +43,13 @@
         <summary>Contents</summary>
         <ol>
           <li><a href="#overview">Purpose</a></li>
+          <li><a href="#status">Status</a></li>
           <li><a href="#concept">Concept</a></li>
           <li><a href="#rules">Proved rules</a></li>
-          <li><a href="#reasons">Why Lyren</a></li>
+          <li><a href="#conformance">Conformance to the standards</a></li>
           <li><a href="#mechanism">Verification</a></li>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#reasons">Why Lyren</a></li>
           <li><a href="#limits">Outside the verification</a></li>
           <li><a href="#run">Running the verification</a></li>
           <li><a href="#basics">OpenID Connect basics</a></li>
@@ -58,10 +61,10 @@
     <main id="main" tabindex="-1">
       <header class="hero">
         <h1>saniwa-lyren</h1>
-        <p class="lead">saniwa-lyren builds an OpenID Provider for OAuth 2.0, the OAuth 2.1 draft, and OpenID Connect in <a href="https://github.com/lyren-lang/lyren">Lyren</a>. Plugins for storage, the user interface, and other parts can be connected only after they pass the required verification.</p>
+        <p class="lead">saniwa is a set of projects for building an OpenID Provider from rules whose properties are proved. This site mainly covers saniwa-lyren. saniwa-lyren writes the rules of an authorization server in the programming language <a href="https://github.com/lyren-lang/lyren">Lyren</a>, proves their properties in the same language, and generates TypeScript and Rust from them.</p>
         <p><a class="demo-link" href="https://lyren-demo.saniwa.kosui.me/?lang=en">Open the demo</a></p>
-        <p class="notice">The project is at an early stage, and most of the features described on this page are not available yet.</p>
-        <p class="note">The source code is available on <a href="https://github.com/saniwa-auth/saniwa-lyren">GitHub</a> under the MIT License.</p>
+        <p class="notice">saniwa-lyren is an experimental project. You cannot use it as an authorization server or an OpenID Provider yet.</p>
+        <p class="note">The source code is available on <a href="https://github.com/saniwa-auth/saniwa-lyren">GitHub</a> under the MIT License. <a href="/lean/">saniwa-lean</a> is a separate project with the same goal, and it is developing a specification language built on Lean 4.</p>
       </header>
 
       <section id="overview">
@@ -172,18 +175,42 @@
         <p>Every option requires knowledge and experience of authentication. For example, if you build login and consent yourself, you must also protect the forms against CSRF. If you run an authorization server yourself, you must also restrict access to its administrative API. Flaws in the implementation or configuration lead directly to unauthorized logins and data leaks.</p>
         <!-- /shared:purpose -->
         <h3>Approach of saniwa-lyren</h3>
-        <p>saniwa-lyren writes the requirements of the standards directly as rules in Lyren and defines the requirements for plugins as types. The logic generated from the rules is embedded in the application, so no separate authorization server needs to be operated. Developers are free to choose the database, the user interface, and other parts.</p>
-        <p>Of the problems with the existing options, saniwa-lyren addresses operating a separate authorization server, limits on where you can add processing, and checking conformance to the standards. Your application calls the decision logic, so you can add your own processing before and after each call. User data is stored in the database that you choose, so no service restricts the export of password hashes. There are also no fees based on the number of users. However, you remain responsible for login, user management, and operating the database. You must also check the requirements that the proofs and verification do not cover.</p>
+        <p>saniwa-lyren writes the rules based on the standards directly in Lyren and generates the decision logic from them. The goal is to let developers combine this logic with a database, a user interface, and other parts of their choice.</p>
+        <p>Of the problems with the existing options, saniwa-lyren aims to address operating a separate authorization server, limits on where you can add processing, and checking conformance to the standards. However, you remain responsible for login, user management, and operating the database. You must also check the requirements that the proofs and verification do not cover.</p>
         <p>saniwa-lyren shares the goal of verifying conformance to the standards with <a href="/lean/">saniwa-lean</a>. saniwa-lean describes the rules in a DSL built on Lean 4. saniwa-lyren writes the rules directly in Lyren, without a DSL.</p>
+      </section>
+
+      <section id="status">
+        <h2>Status</h2>
+        <p>The rules cover one part of OAuth: issuing an authorization code and exchanging it for a token.</p>
+        <h3>Available now</h3>
+        <ul>
+          <li>Rules for issuing and exchanging authorization codes, and machine-checked proofs about them</li>
+          <li>Declarations of how the project treats the requirements of the standards, and a conformance table generated from them</li>
+          <li>TypeScript and Rust generated from the rules</li>
+          <li>A model of storage methods, its requirements, and a proof about concurrent requests</li>
+          <li>A <a href="#demo">demo</a> for evaluation</li>
+        </ul>
+        <h3>Not available yet</h3>
+        <ul>
+          <li>A working authorization server or OpenID Provider for production use</li>
+          <li>Rules specific to OpenID Connect, such as ID tokens</li>
+          <li>Rules for authorization requests, access tokens, sessions, sign-in, and logout</li>
+          <li>The connection of verified plugins</li>
+          <li>Generated code for Blood</li>
+          <li>Libraries of the generated code, and a CLI for verification</li>
+        </ul>
+        <p>The <a href="https://github.com/saniwa-auth/saniwa-lyren/issues/27">roadmap</a> lists the planned work and its order.</p>
       </section>
 
       <section id="concept">
         <h2>Concept</h2>
+        <p>This section describes the architecture that saniwa-lyren aims for. For plugins, the repository so far contains only the <a href="#plugin-verification">model and the requirements of storage methods</a>. The checks of plugin implementations and their connection are not implemented yet.</p>
         <p>Even when the core logic of an OpenID Provider is correct, errors in storage, authentication, or the user interface can violate the standards. For example, if another request is processed between checking and updating an authorization code, the same code is used twice.</p>
         <p>Developers are free to choose the implementation of each plugin, but only plugins that pass the required verification can be connected to the OpenID Provider. This is the concept of saniwa-lyren.</p>
-        <p>saniwa-lyren defines the requirements of the standards as the types of plugins. The required verification includes type checking, checks by the verification tools of each programming language, and tests with a real database. A “verified” mark is created from the results of these checks, and only plugins with the mark are connected.</p>
+        <p>The requirements of the standards are defined as the types of plugins. The required verification is planned to include type checking, checks by the verification tools of each programming language, and tests with a real database. A “verified” mark will be created from the results of these checks, and only plugins with the mark will be connected.</p>
         <p>The purpose of this mechanism is to detect errors in plugins before they are connected. It cannot prevent a malicious plugin from being connected, and some errors are not detected by the verification. For its scope, see <a href="#mechanism">Verification</a>.</p>
-        <p>The figure shows the verification performed before a plugin is connected to the OpenID Provider. Select an implementation to see whether it meets the requirements of the standards.</p>
+        <p>The figure shows the verification planned before a plugin is connected to the OpenID Provider. Select an implementation to see whether it meets the requirements of the standards.</p>
         <figure class="plugin-check" aria-labelledby="plugin-check-caption">
           <div class="p-toolbar">
             <button type="button" class="control p-play" hidden>Replay checks</button>
@@ -276,21 +303,21 @@
 
       <section id="rules">
         <h2>Proved rules</h2>
-        <p>The rules that plugins connect to are also proved in Lyren. Each operation is decided by the rules and changes the state of the code and its tokens. Remove a rule to see which property fails and a counterexample. See <a href="#basics">OpenID Connect basics</a> for the whole flow.</p>
+        <p>The rules decide whether to issue an authorization code and whether to exchange it for a token. They also revoke the tokens when a used code is presented again. In the figure, each operation is decided by the rules and changes the state of the code and its tokens. Remove a rule to see which property fails and a counterexample. See <a href="#basics">OpenID Connect basics</a> for the whole flow.</p>
         <figure class="world" aria-labelledby="world-caption">
           <div class="w-toolbar">
             <button type="button" class="control w-play" hidden>Play the whole flow</button>
           </div>
           <div class="w-board">
             <div class="w-top">
-              <svg class="w-docs" viewBox="0 0 216 128" role="img" aria-label="Standards: RFC 6749, RFC 7636, OAuth 2.1 Draft 18 and OpenID Connect Core 1.0">
+              <svg class="w-docs" viewBox="0 0 216 128" role="img" aria-label="Standards: RFC 6749, RFC 7636, OAuth 2.1 Draft 18 and RFC 9700">
                 <g class="w-doc"><rect x="1" y="1" width="178" height="66" rx="5"/><text x="11" y="18">RFC 6749</text><path d="M5,30H120M5,40H150"/></g>
                 <g class="w-doc"><rect x="13" y="21" width="178" height="66" rx="5"/><text x="23" y="38">RFC 7636</text><path d="M17,50H144M17,60H120"/></g>
                 <g class="w-doc"><rect x="25" y="41" width="178" height="66" rx="5"/><text x="35" y="58">OAuth 2.1 Draft 18</text><path d="M29,70H148M29,80H166"/></g>
-                <g class="w-doc"><rect x="37" y="61" width="178" height="66" rx="5"/><text x="47" y="78">OpenID Connect Core 1.0</text><path d="M47,92H190M47,103H164M47,114H178"/></g>
+                <g class="w-doc"><rect x="37" y="61" width="178" height="66" rx="5"/><text x="47" y="78">RFC 9700</text><path d="M47,92H190M47,103H164M47,114H178"/></g>
               </svg>
               <div class="w-setting">
-                <p class="w-heading" id="world-setting-label">Client setting</p>
+                <p class="w-heading" id="world-setting-label">OAuth version</p>
                 <div class="w-segments" role="group" aria-labelledby="world-setting-label" hidden>
                   <button type="button" class="control" data-setting="oauth_2_1" aria-pressed="true">OAuth 2.1</button>
                   <button type="button" class="control" data-setting="oauth_2_0" aria-pressed="false">OAuth 2.0</button>
@@ -367,7 +394,7 @@
             </li>
             <li class="w-prop" data-property="expired">
               <svg class="w-badge" viewBox="-16 -16 32 32" aria-hidden="true"><g class="w-badge-ok"><circle r="13"/><path class="w-tick" d="M-6,0L-2,5L7,-5" pathLength="1"/></g><g class="w-badge-ng"><path d="M-2,-14A13,13 0 0 0 -4,11.500"/><path d="M4,-11.500A13,13 0 0 1 2,14"/><path class="w-x" d="M-5,-5L5,5M5,-5L-5,5"/></g></svg>
-              <span class="w-prop-name">Expired codes change nothing</span>
+              <span class="w-prop-name">Expired, unused codes change nothing</span>
               <span class="visually-hidden w-prop-status">Holds</span>
               <button type="button" class="control w-counter" hidden>Replay a counterexample</button>
             </li>
@@ -390,10 +417,10 @@
               <span>Code generation</span>
             </div>
             <ul class="w-targets">
-              <li class="w-target"><div class="w-block"><span class="w-name">Rust, Blood</span><code class="w-result">code_issued</code></div></li>
+              <li class="w-target"><div class="w-block"><span class="w-name">Rust implementation</span><code class="w-result">code_issued</code></div></li>
               <li class="w-target"><div class="w-block"><span class="w-name">TypeScript implementation</span><code class="w-result">code_issued</code></div></li>
-              <li class="w-target w-provider"><div class="w-block"><span class="w-name">OpenID Provider</span><span class="w-sub">Lyren executable, for evaluation</span><code class="w-result">code_issued</code></div>
-                <ul class="w-plugs" aria-label="External components"><li>Clock</li><li>Random</li><li>Crypto</li><li>TLS</li><li>Storage</li></ul>
+              <li class="w-target w-provider"><div class="w-block"><span class="w-name">OpenID Provider</span><span class="w-sub">Demo that uses the TypeScript</span><code class="w-result">code_issued</code></div>
+                <ul class="w-plugs" aria-label="External components"><li>Clock</li><li>Random</li><li>Crypto</li><li>Storage</li></ul>
               </li>
             </ul>
             <div class="w-history" hidden>
@@ -411,16 +438,18 @@
             <div><dt>PKCE</dt><dd>A confidential client can omit it when it uses a nonce.</dd></div>
           </dl>
           </div>
-          <figcaption id="world-caption">The architecture of saniwa-lyren. The figure reproduces the rules in the browser and searches for counterexamples within 4 operations.</figcaption>
+          <figcaption id="world-caption">The rules of saniwa-lyren and the code generated from them. The figure reproduces a simplified version of the rules in the browser and searches for counterexamples within 4 operations.</figcaption>
         </figure>
         <h3>Rules as the single source</h3>
-        <p>The requirements of the standards are written in Lyren as states, operations, and decisions. Requirements that differ between versions of the standards are defined as settings.</p>
-        <p>The target standards are RFC 6749, RFC 7636, and OpenID Connect Core 1.0. saniwa-lyren also supports the OAuth 2.1 draft, which is not yet a formal standard, and refers to <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a>, published on December 11, 2026.</p>
+        <p>The rules in Lyren are authoritative. They define states, operations, and decisions. The proofs and the generated implementations are both based on them.</p>
+        <p>The rules refer to RFC 6749, RFC 7636, RFC 9700, and the OAuth 2.1 draft. The draft is not yet a formal standard. saniwa-lyren refers to <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a>, published on December 11, 2026. The rules assume OpenID Connect, where every authorization request contains <code>redirect_uri</code>.</p>
         <p>When another client presents a used code, the request is rejected and the issued tokens are kept. This prevents a third party that obtained the code from revoking the tokens of the legitimate client. We interpret this as consistent with the draft’s recommendation to avoid revocation caused by invalid requests.</p>
-        <h3>Settings per client</h3>
-        <p>Each client uses either the OAuth 2.0 setting or the OAuth 2.1 setting. The OAuth 2.1 setting applies when none is specified. The setting is recorded when an authorization code is issued, so later changes do not affect codes that have already been issued.</p>
+        <h3>Facts supplied by the host</h3>
+        <p>The host is the program that calls the rules. It authenticates the client, compares <code>redirect_uri</code>, checks <code>code_verifier</code>, and passes the results to the rules. The rules decide the reply and the change of the state from these facts. They do not check how the host obtained them.</p>
+        <h3>OAuth 2.0 and OAuth 2.1</h3>
+        <p>The host selects OAuth 2.0 or OAuth 2.1 for each authorization code when the code is issued. The version is recorded with the code, so later changes to the client registration do not affect codes that have already been issued.</p>
         <table class="settings">
-          <caption>Requirements that depend on the setting</caption>
+          <caption>Requirements that depend on the version</caption>
           <thead>
             <tr><td></td><th scope="col">OAuth 2.0</th><th scope="col">OAuth 2.1</th></tr>
           </thead>
@@ -430,24 +459,70 @@
             <tr><th scope="row">PKCE for public clients</th><td>Required</td><td>Required</td></tr>
           </tbody>
         </table>
-        <p>Under both settings, a <code>redirect_uri</code> in the token request must match the value in the authorization request. All other rules are also the same under both settings.</p>
+        <p>Under both versions, a <code>redirect_uri</code> in the token request must match the value in the authorization request. All other rules are also the same under both versions.</p>
         <p>To omit PKCE, the authorization request must contain a <code>nonce</code>. The rules check only that the <code>nonce</code> is present. They cannot check that the client verifies the <code>nonce</code> in the ID token.</p>
-        <p>These settings are a policy of saniwa-lyren and do not match the standards exactly. RFC 6749 requires <code>redirect_uri</code> in the token request only if the authorization request included it, and it does not define PKCE. The OAuth 2.1 draft allows confidential clients that meet certain conditions to omit PKCE.</p>
-        <h3>Proofs across operations</h3>
-        <p>In addition to individual decisions, properties are proved for every order of operations. The proved properties hold under both settings.</p>
-        <h3>Generated and running implementations</h3>
-        <p>Implementations in Rust, Blood, and TypeScript are generated from the rules, and the Lyren type checker verifies that they make the same decisions as the rules. The OpenID Provider for evaluation uses external components for the clock, randomness, cryptography, TLS, and storage.</p>
-        <p>Generating implementations in Go and Java is planned as future work.</p>
+        <p>These requirements are a policy of saniwa-lyren and do not match the standards exactly. RFC 6749 requires <code>redirect_uri</code> in the token request only if the authorization request included it, and it does not define PKCE. The requirements for PKCE under OAuth 2.0 follow section 2.1.1 of RFC 9700. The OAuth 2.1 draft allows confidential clients that meet certain conditions to omit PKCE.</p>
+        <h3 id="properties">Proved properties</h3>
+        <p>The main properties and their conditions are as follows. They hold under both OAuth 2.0 and OAuth 2.1.</p>
+        <dl class="items">
+          <dt>A code is exchanged at most once</dt>
+          <dd>This holds for every order of operations that starts from the empty state.</dd>
+          <dt>A recorded replay revokes the tokens</dt>
+          <dd>Once the rules record a replay of a code, every token issued from the code is revoked. The rules record a replay when the original client presents a used code and the request passes the checks of client authentication, <code>redirect_uri</code>, and <code>code_verifier</code>.</dd>
+          <dt>A request from another client changes nothing</dt>
+          <dd>This holds in every state, even for a used code.</dd>
+          <dt>An expired, unused code changes nothing</dt>
+          <dd>This holds in every state. The host supplies the expiry time, and the rules do not limit the lifetime of a code.</dd>
+        </dl>
+        <p>These proofs run one operation at a time. Concurrent requests are covered by a <a href="#plugin-verification">separate model</a>. The <a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/properties.md">list of properties</a> describes the other theorems.</p>
+        <h3>Generated implementations</h3>
+        <p>TypeScript and Rust are generated from the rules. The generator is a TypeScript program that runs on Node.js and reads the rules that the Lyren checker exports. The generated code contains the function <code>rule</code>, which decides a reply and at most one event, and the function <code>apply</code>, which applies the event to the state.</p>
+        <p>Generation of Blood is under development. Go and Java are planned as future work.</p>
       </section>
 
-      <section id="reasons">
-        <h2>Why Lyren</h2>
-        <h3>Proofs with dependent types</h3>
-        <p>The dialect for proofs supports induction, so properties can be stated for every sequence of operations. Assumptions without a proof fail the check unless they are explicitly permitted.</p>
-        <h3>Effects in types</h3>
-        <p>In the dialect for execution, the use of clocks, randomness, and networking appears in the type of a function. This separates decisions from external effects.</p>
-        <h3>Restricted values and transitions</h3>
-        <p>Types restrict ranges of values and transitions between states. They bound lifetimes and ensure that a used code never becomes unused again.</p>
+      <section id="conformance">
+        <h2>Conformance to the standards</h2>
+        <p>saniwa-lyren declares in Lyren how it treats each requirement of the standards. A <a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/generated/standards/conformance.md">conformance table</a> is generated from these declarations. The table shows which requirements are proved, what the proofs leave out, and what the host must do.</p>
+        <p>The declarations cover requirements of RFC 6749, RFC 7636, and RFC 9700 on issuing and exchanging authorization codes. They also cover a few requirements of the OAuth 2.1 draft. They do not cover all the requirements of these documents.</p>
+        <h3>Treatment of requirements</h3>
+        <p>Each declaration quotes one requirement from a standard and gives it one of the following treatments.</p>
+        <dl class="items">
+          <dt>Met</dt>
+          <dd>The proof shows the whole requirement. No requirement has this treatment yet.</dd>
+          <dt>Partly met</dt>
+          <dd>The proof shows a part of the requirement. The declaration also describes what remains.</dd>
+          <dt>Host duty</dt>
+          <dd>The host is responsible for the requirement. The declaration describes what the host must do, such as requiring TLS or generating codes that attackers cannot guess.</dd>
+          <dt>Not addressed</dt>
+          <dd>The project does not address the requirement. The declaration gives the reason.</dd>
+          <dt>Not applicable</dt>
+          <dd>The requirement does not apply to this project. An example is a requirement on the client. The declaration gives the reason.</dd>
+        </dl>
+        <h3>Propositions and proofs</h3>
+        <p>Each requirement that is met or partly met has a proposition and a proof. The proposition states in Lyren what the requirement means for the rules. The proof is built from theorems about the rules, and the Lyren type checker confirms that it proves the proposition.</p>
+        <p>For example, RFC 6749 section 4.1.2 states that “The authorization code MUST expire shortly after it is issued to mitigate the risk of leaks.” The proposition for this requirement is as follows.</p>
+        <figure class="excerpt">
+          <figcaption><a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/standards/claims/code_expires_shortly.lyr">standards/claims/code_expires_shortly.lyr</a></figcaption>
+          <pre data-source="standards/claims/code_expires_shortly.lyr" tabindex="0" role="group" aria-label="Proposition for the expiry of authorization codes"><code>let {pub} code_expires_shortly_claim : type 0 := (
+  expired_code_changes_nothing :
+    forall (w : world) (p : presentation) (g : grant) -&gt;
+      unused_and_expired w p g -&gt; changes_nothing w p,
+  expired_code_is_not_accepted :
+    forall (w : world) (p : presentation) (g : grant) -&gt;
+      unused_and_expired w p g -&gt; not_accepted w p
+)</code></pre>
+        </figure>
+        <p>The proposition states that a request with an expired, unused code changes nothing and is not accepted. It does not state that the code expires shortly, because the host chooses the expiry time. The treatment is therefore “partly met”, and the declaration describes the choice of a short lifetime as the remaining part.</p>
+        <h3>Design decisions and effects of choices</h3>
+        <p>Interpretations of the standards are declared as design decisions. The effects of choosing OAuth 2.0 or OAuth 2.1 are also declared for the user, the legitimate client, and third parties. Each declaration either has a proposition and a proof, or gives the reason why it is not proved.</p>
+        <h3>Points that a person reviews</h3>
+        <p>The check rejects a requirement without a treatment, a missing proof, and a table that differs from the declarations. It cannot confirm the following points.</p>
+        <ul>
+          <li>No requirement is missing from the declarations.</li>
+          <li>Each quotation matches the original text.</li>
+          <li>Each proposition means what the requirement says.</li>
+          <li>The descriptions of what remains and of the host duties are correct.</li>
+        </ul>
       </section>
 
       <section id="mechanism">
@@ -490,10 +565,10 @@
           </svg>
           <figcaption id="checks-caption">The Lyren type checker checks the proofs and comparisons.</figcaption>
         </figure>
-        <p>The reading check does not prove that the generated code is correct. It also excludes identifier comparison, time comparison, and map updates. The comparison of results does not guarantee agreement beyond the representative inputs.</p>
-        <p>Some implementations are handwritten. For these, only accept or reject decisions are compared.</p>
+        <p>The proofs apply to the rules in Lyren, not to the generated code. The reading check does not prove that the generated code is correct. It also excludes identifier comparison, time comparison, and map updates. The comparison of results does not guarantee agreement beyond the representative inputs.</p>
         <p>Tests also change the rules and implementations to incorrect ones and confirm that the proofs or comparisons fail.</p>
-        <h3>Verification of plugins</h3>
+        <h3 id="plugin-verification">Verification of plugins</h3>
+        <p>The figure shows the planned verification. The checks by Lyren of the storage model and the requirements are available now. The checks of plugin implementations, the verified mark, and the connection are not implemented yet.</p>
         <figure class="checks" aria-labelledby="plugin-checks-caption">
           <svg class="art art-wide" viewBox="0 0 752 226" role="img" aria-label="Lyren checks that the storage model meets the plugin requirements and that the requirements are sufficient. People check that the plugin corresponds to the model. The plugin is checked statically by type checkers and verification tools, and by tests with a real database. A verified mark is created from the results of both checks, and a plugin with the mark is connected to the OpenID Provider.">
             <rect class="v-node" x="1" y="10" width="150" height="48" rx="6"/><text class="v-name" x="76" y="38.5">Storage model</text>
@@ -539,24 +614,52 @@
           </svg>
           <figcaption id="plugin-checks-caption">The plugin requirements are defined independently of the rules for proofs.</figcaption>
         </figure>
-        <p>The proofs about a model do not guarantee that a plugin is correct. They also assume that no other operation interrupts a conditional update of the database.</p>
-        <p>The plugin contract has no operation that overwrites a stored row unconditionally. A plugin that uses only the operations of the contract therefore cannot make a used authorization code unused again. The contract cannot prevent incorrect SQL, which is detected by the database tests.</p>
-        <p>The verified mark does not guarantee that a plugin is free of errors or malicious behavior.</p>
+        <p>The requirements for storage methods forbid unconditional writes. They also allow a request to succeed only after a conditional update succeeds. For every storage method that meets the requirements, it is proved that at most one request succeeds in exchanging the same code. This holds for every order in which the operations of concurrent requests interleave.</p>
+        <p>The model assumes that no other operation interrupts a conditional update. It does not include the expiry of codes or the records of tokens. The proofs do not guarantee that a database or an implementation behaves like the model.</p>
+        <p>The verified mark will not guarantee that a plugin is free of errors or malicious behavior.</p>
+      </section>
+
+      <section id="demo">
+        <h2>Demo</h2>
+        <p>The <a href="https://lyren-demo.saniwa.kosui.me/?lang=en">demo</a> consists of an OpenID Provider that runs on Cloudflare Workers and a client that connects to it. It is for evaluation only and cannot be used for real authentication.</p>
+        <h3>Operations in the demo</h3>
+        <ul>
+          <li>Sign in as a demo user, allow the client to receive information, and exchange the authorization code for tokens</li>
+          <li>Exchange a code with a wrong <code>code_verifier</code>, and confirm that the request is refused</li>
+          <li>Send a used code again, and confirm that the access token is revoked</li>
+          <li>Send an authorization request with an unregistered <code>redirect_uri</code></li>
+        </ul>
+        <h3>Generated and handwritten parts</h3>
+        <p>The demo uses the generated TypeScript to decide the issue and the exchange of authorization codes, and the revocation of tokens when a used code is presented again. It does not use the generated Rust.</p>
+        <p>The rules for the authorization request, sign-in, consent, sessions, ID tokens, and logout are handwritten in Lyren and compiled to Wasm. The storage and the cryptography are handwritten in TypeScript. These parts are not compared with the proved rules, and the storage is not checked against the requirements for storage methods.</p>
+      </section>
+
+      <section id="reasons">
+        <h2>Why Lyren</h2>
+        <h3>Proofs with dependent types</h3>
+        <p>The dependent dialect of Lyren supports proofs by induction, so properties can be proved for every order of operations. Tests, in contrast, check individual examples.</p>
+        <h3>Rules and proofs in one language</h3>
+        <p>The rules and the proofs are written in the same language, and the same type checker checks both. The proofs refer directly to the definitions of the rules. No conversion to a separate verification language is needed.</p>
+        <h3>States and decisions as types</h3>
+        <p>The states of a code, the replies, and the results of each check are defined as types that list every possible value. The type checker rejects a decision that leaves out a case. The rules receive the current time and the results of checks as values, so a decision depends only on its inputs.</p>
       </section>
 
       <section id="limits">
         <h2>Outside the verification</h2>
         <ul>
-          <li>Processing that derives the inputs of a decision, such as string comparison and time calculation</li>
-          <li>The programs that output the tables of decisions, and the runtime of each language</li>
-          <li>The external components used for the clock, randomness, cryptography, TLS, and storage</li>
-          <li>Whether external services such as databases behave as documented</li>
+          <li>How the host determines the values that it passes to the rules, such as the result of client authentication and string comparisons</li>
+          <li>Agreement of the generated state transitions with the rules beyond the representative inputs</li>
+          <li>The programs that read the rules, write the code, and compare the results, as well as Node.js and the Rust compiler</li>
+          <li>Whether databases and storage implementations match the model</li>
+          <li>Authorization requests without <code>redirect_uri</code></li>
+          <li>Whether the client verifies the <code>nonce</code> in the ID token</li>
         </ul>
+        <p>The <a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/limitations.md">list of limitations</a> describes the details.</p>
       </section>
 
       <section id="run">
         <h2>Running the verification</h2>
-        <p>The verification uses Lyren <code>nightly-2026-12-31.244</code>. The installation script verifies the SHA-256 checksum of the distribution before unpacking it.</p>
+        <p>The following commands check the rules and the proofs about them. They also confirm that the proofs fail for rules that are changed to incorrect ones. The verification uses Lyren <code>nightly-2026-12-31.244</code>. The installation script verifies the SHA-256 checksum of the distribution before unpacking it.</p>
         <pre tabindex="0" role="group" aria-label="Commands to get saniwa-lyren"><code>git clone https://github.com/saniwa-auth/saniwa-lyren.git
 cd saniwa-lyren</code></pre>
         <div class="tabs" data-tabs>
@@ -578,7 +681,7 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
             <p>The verification runs in a container without network access.</p>
           </div>
         </div>
-        <p>The script prints <code>OK</code> when every check succeeds.</p>
+        <p>The tests with incorrect rules print errors on purpose. The verification succeeds if the last line is <code>OK</code>. The <a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/development.md">development guide</a> describes the commands that check the conformance table, the generated code, and the plugin model.</p>
       </section>
 
       <!-- shared:basics -->
@@ -793,7 +896,8 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
     </main>
   </div>
   <footer>
-    <p>Other edition: <a href="/lean/">saniwa-lean</a></p>
+    <p>Related project: <a href="/lean/">saniwa-lean</a></p>
+    <p>Development of the <a href="https://github.com/iwasa-kosui/saniwa">original saniwa</a>, which uses a TypeScript DSL, has ended. Using the original saniwa in production is not recommended.</p>
   </footer>
 </body>
 </html>

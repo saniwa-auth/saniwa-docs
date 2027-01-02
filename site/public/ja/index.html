@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>saniwa-lyren ドキュメント</title>
-  <meta name="description" content="saniwa-lyren は、必要な検証に合格したプラグインだけを接続できる OpenID Provider を、プログラミング言語 Lyren で構築するプロジェクトです。">
+  <meta name="description" content="saniwa-lyren は、認可サーバーの規則をプログラミング言語 Lyren で記述し、規則の性質を証明して、TypeScript と Rust の実装を生成するプロジェクトです。">
   <meta property="og:title" content="saniwa-lyren ドキュメント">
-  <meta property="og:description" content="saniwa-lyren は、必要な検証に合格したプラグインだけを接続できる OpenID Provider を、プログラミング言語 Lyren で構築するプロジェクトです。">
+  <meta property="og:description" content="saniwa-lyren は、認可サーバーの規則をプログラミング言語 Lyren で記述し、規則の性質を証明して、TypeScript と Rust の実装を生成するプロジェクトです。">
   <meta property="og:url" content="https://saniwa.kosui.me/ja/">
   <meta property="og:image" content="https://saniwa.kosui.me/social-preview.png">
   <meta property="og:image:width" content="1280">
@@ -43,10 +43,13 @@
         <summary>目次</summary>
         <ol>
           <li><a href="#overview">目的</a></li>
+          <li><a href="#status">対応範囲</a></li>
           <li><a href="#concept">コンセプト</a></li>
           <li><a href="#rules">規則の証明</a></li>
-          <li><a href="#reasons">Lyren を使用する理由</a></li>
+          <li><a href="#conformance">標準仕様への適合</a></li>
           <li><a href="#mechanism">検証方式</a></li>
+          <li><a href="#demo">デモ</a></li>
+          <li><a href="#reasons">Lyren を使用する理由</a></li>
           <li><a href="#limits">検証の対象外</a></li>
           <li><a href="#run">検証の実行</a></li>
           <li><a href="#basics">OpenID Connect の基礎</a></li>
@@ -58,10 +61,10 @@
     <main id="main" tabindex="-1">
       <header class="hero">
         <h1>saniwa-lyren</h1>
-        <p class="lead">saniwa-lyren は、プログラミング言語 <a href="https://github.com/lyren-lang/lyren">Lyren</a> で OpenID Provider を構築するプロジェクトです。OAuth 2.0 と OpenID Connect に加えて、OAuth 2.1 の草案に対応します。データの保存や画面などのプラグインは、必要な検証に合格した場合だけ接続できます。</p>
+        <p class="lead">saniwa は、性質を証明した規則から OpenID Provider を構築するためのプロジェクトの総称です。このサイトでは、主に saniwa-lyren を説明します。saniwa-lyren は、認可サーバーの規則をプログラミング言語 <a href="https://github.com/lyren-lang/lyren">Lyren</a> で記述し、規則の性質を同じ言語で証明します。TypeScript と Rust の実装は、この規則から生成します。</p>
         <p><a class="demo-link" href="https://lyren-demo.saniwa.kosui.me/?lang=ja">デモを開く</a></p>
-        <p class="notice">開発初期のため、このページで説明する機能の多くはまだ利用できません。</p>
-        <p class="note">ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lyren">GitHub</a> で、MIT ライセンスのもと公開しています。</p>
+        <p class="notice">saniwa-lyren は実験的なプロジェクトです。現時点では、認可サーバーや OpenID Provider として利用できません。</p>
+        <p class="note">ソースコードは <a href="https://github.com/saniwa-auth/saniwa-lyren">GitHub</a> で、MIT ライセンスのもと公開しています。<a href="/ja/lean/">saniwa-lean</a> は、同じ目的を持つ別のプロジェクトです。saniwa-lean では、Lean 4 を基盤とする仕様記述言語を開発しています。</p>
       </header>
 
       <section id="overview">
@@ -172,18 +175,42 @@
         <p>いずれの選択肢でも、認証に関する知識と経験が必要です。たとえば、ログインと同意の処理を自社で開発する場合は、フォームの CSRF 対策も実装します。認可サーバーを自社で運用する場合は、管理用の API へのアクセスも制限します。これらに不備があると、不正ログインや情報漏洩が発生するおそれがあります。</p>
         <!-- /shared:purpose -->
         <h3>saniwa-lyren のアプローチ</h3>
-        <p>saniwa-lyren では、標準仕様の要件を Lyren の規則として直接記述し、プラグインが満たすべき要件を型として定義します。規則から生成したロジックはアプリケーションに組み込むため、認可サーバーを別に運用する必要はありません。データベースや画面などは、開発者が自由に選択できます。</p>
-        <p>既存の選択肢の問題のうち、認可サーバーの別運用、独自の処理を追加できる時点の制約、標準仕様への準拠の確認に対応します。判定のロジックはアプリケーションから呼び出すため、その前後に独自の処理を追加できます。ユーザー情報は、開発者が選択したデータベースに保存します。そのため、パスワードハッシュの取り出しがサービスの制約を受けることはありません。利用者数に応じた利用料も発生しません。一方、ログインの処理、ユーザー管理、データベースの運用は、引き続き開発者が担当します。証明と検証の対象に含まれない要件も、開発者が確認する必要があります。</p>
+        <p>saniwa-lyren では、標準仕様に基づく規則を Lyren で直接記述し、判定のロジックを規則から生成します。開発者が選択したデータベースや画面などと、このロジックを組み合わせられるようにすることを目標としています。</p>
+        <p>既存の選択肢の問題のうち、認可サーバーの別運用、独自の処理を追加できる時点の制約、標準仕様への準拠の確認に対応することを目標としています。一方、ログインの処理、ユーザー管理、データベースの運用は、引き続き開発者が担当します。証明と検証の対象に含まれない要件も、開発者が確認する必要があります。</p>
         <p>標準仕様への準拠を検証する点は、<a href="/ja/lean/">saniwa-lean</a> と共通です。saniwa-lean は規則を Lean 4 の DSL で記述し、saniwa-lyren は DSL を使用せずに Lyren で直接記述します。</p>
+      </section>
+
+      <section id="status">
+        <h2>対応範囲</h2>
+        <p>規則の対象は、OAuth のうち、認可コードの発行と、認可コードとトークンの交換です。</p>
+        <h3>現在提供しているもの</h3>
+        <ul>
+          <li>認可コードの発行と交換の規則と、Lyren で検証済みの証明</li>
+          <li>標準仕様の要件の扱いを記述した宣言と、宣言から生成した対応表</li>
+          <li>規則から生成した TypeScript と Rust の実装</li>
+          <li>保存方式のモデルと要件と、同時に届くリクエストについての証明</li>
+          <li>評価用の<a href="#demo">デモ</a></li>
+        </ul>
+        <h3>まだ提供していないもの</h3>
+        <ul>
+          <li>本番環境で動作する認可サーバーと OpenID Provider</li>
+          <li>ID トークンなど、OpenID Connect に固有の規則</li>
+          <li>認可リクエスト、アクセストークン、セッション、ログイン、ログアウトの規則</li>
+          <li>検証済みのプラグインの接続</li>
+          <li>Blood の生成コード</li>
+          <li>生成コードのライブラリと、検証用の CLI</li>
+        </ul>
+        <p>予定している作業とその順序は、<a href="https://github.com/saniwa-auth/saniwa-lyren/issues/27">ロードマップ</a>に記載しています。</p>
       </section>
 
       <section id="concept">
         <h2>コンセプト</h2>
+        <p>この節では、saniwa-lyren が目標とする構成を説明します。プラグインについて現在のリポジトリにあるのは、<a href="#plugin-verification">保存方式のモデルと要件</a>だけです。プラグインの実装の検査と接続は未実装です。</p>
         <p>OpenID Provider の中心となるロジックが正しくても、データの保存、認証方式、画面の実装に誤りがあれば、OpenID Provider 全体としては標準仕様に違反します。たとえば、認可コードが未使用であることを確認してから使用済みに更新するまでの間に、別のリクエストが処理される場合があります。この場合、同じ認可コードが2回使用されるおそれがあります。</p>
         <p>開発者は、プラグインの実装を自由に選択できます。ただし、OpenID Provider に接続できるのは、必要な検証に合格したプラグインだけです。実装の自由度と標準仕様への準拠を両立することが、saniwa-lyren のコンセプトです。</p>
-        <p>saniwa-lyren では、標準仕様の要件をプラグインの型として定義します。必要な検証には、型検査、プログラミング言語ごとの検証ツールによる検査、実際のデータベースを使用するテストが含まれます。検証の実行結果から「検証済み」の印を作成し、印のあるプラグインだけを接続します。</p>
+        <p>標準仕様の要件は、プラグインの型として定義します。必要な検証には、型検査、プログラミング言語ごとの検証ツールによる検査、実際のデータベースを使用するテストを含める予定です。検証の実行結果から「検証済み」の印を作成し、印のあるプラグインだけを接続する計画です。</p>
         <p>この仕組みの目的は、プラグインの誤りを接続前に検出することです。悪意のあるプラグインの接続を防ぐことはできません。また、検証で検出できない誤りもあります。検証の範囲は、<a href="#mechanism">検証方式</a>を参照してください。</p>
-        <p>次の図は、プラグインを OpenID Provider に接続する前に行う検証を示します。図の中で実装を選択すると、標準仕様の要件を満たすかどうかと、接続の可否が表示されます。</p>
+        <p>次の図は、プラグインを OpenID Provider に接続する前に行う予定の検証を示します。図の中で実装を選択すると、標準仕様の要件を満たすかどうかと、接続の可否が表示されます。</p>
         <figure class="plugin-check" aria-labelledby="plugin-check-caption">
           <div class="p-toolbar">
             <button type="button" class="control p-play" hidden>検査を再生</button>
@@ -276,7 +303,7 @@
 
       <section id="rules">
         <h2>規則の証明</h2>
-        <p>プラグインの接続先となるロジックの規則についても、Lyren で証明を行います。たとえば、1つの認可コードをトークンと交換できる回数は、最大1回であることを証明します。処理の全体の流れは、<a href="#basics">OpenID Connect の基礎</a> を参照してください。</p>
+        <p>規則は、認可コードを発行できるかどうかと、トークンと交換できるかどうかを判定します。使用済みの認可コードが再び提示された場合のトークンの失効も、規則の対象です。規則の性質は Lyren で証明します。処理の全体の流れは、<a href="#basics">OpenID Connect の基礎</a> を参照してください。</p>
         <p>次の図で操作を選択すると、規則による判定の結果と、認可コードとトークンの状態の変化が表示されます。規則を外すと、成り立たなくなる性質と、その反例となる操作の順序を確認できます。</p>
         <figure class="world" aria-labelledby="world-caption">
           <div class="w-toolbar">
@@ -284,14 +311,14 @@
           </div>
           <div class="w-board">
             <div class="w-top">
-              <svg class="w-docs" viewBox="0 0 216 128" role="img" aria-label="標準仕様: RFC 6749、RFC 7636、OAuth 2.1 Draft 18、OpenID Connect Core 1.0">
+              <svg class="w-docs" viewBox="0 0 216 128" role="img" aria-label="標準仕様: RFC 6749、RFC 7636、OAuth 2.1 Draft 18、RFC 9700">
                 <g class="w-doc"><rect x="1" y="1" width="178" height="66" rx="5"/><text x="11" y="18">RFC 6749</text><path d="M5,30H120M5,40H150"/></g>
                 <g class="w-doc"><rect x="13" y="21" width="178" height="66" rx="5"/><text x="23" y="38">RFC 7636</text><path d="M17,50H144M17,60H120"/></g>
                 <g class="w-doc"><rect x="25" y="41" width="178" height="66" rx="5"/><text x="35" y="58">OAuth 2.1 Draft 18</text><path d="M29,70H148M29,80H166"/></g>
-                <g class="w-doc"><rect x="37" y="61" width="178" height="66" rx="5"/><text x="47" y="78">OpenID Connect Core 1.0</text><path d="M47,92H190M47,103H164M47,114H178"/></g>
+                <g class="w-doc"><rect x="37" y="61" width="178" height="66" rx="5"/><text x="47" y="78">RFC 9700</text><path d="M47,92H190M47,103H164M47,114H178"/></g>
               </svg>
               <div class="w-setting">
-                <p class="w-heading" id="world-setting-label">クライアントの設定</p>
+                <p class="w-heading" id="world-setting-label">OAuth のバージョン</p>
                 <div class="w-segments" role="group" aria-labelledby="world-setting-label" hidden>
                   <button type="button" class="control" data-setting="oauth_2_1" aria-pressed="true">OAuth 2.1</button>
                   <button type="button" class="control" data-setting="oauth_2_0" aria-pressed="false">OAuth 2.0</button>
@@ -368,7 +395,7 @@
             </li>
             <li class="w-prop" data-property="expired">
               <svg class="w-badge" viewBox="-16 -16 32 32" aria-hidden="true"><g class="w-badge-ok"><circle r="13"/><path class="w-tick" d="M-6,0L-2,5L7,-5" pathLength="1"/></g><g class="w-badge-ng"><path d="M-2,-14A13,13 0 0 0 -4,11.500"/><path d="M4,-11.500A13,13 0 0 1 2,14"/><path class="w-x" d="M-5,-5L5,5M5,-5L-5,5"/></g></svg>
-              <span class="w-prop-name">期限切れのコードでは状態が変わらない</span>
+              <span class="w-prop-name">期限切れで未使用のコードでは状態が変わらない</span>
               <span class="visually-hidden w-prop-status">成り立つ</span>
               <button type="button" class="control w-counter" hidden>反例を再生</button>
             </li>
@@ -391,10 +418,10 @@
               <span>コード生成</span>
             </div>
             <ul class="w-targets">
-              <li class="w-target"><div class="w-block"><span class="w-name">Rust・Blood の実装</span><code class="w-result">code_issued</code></div></li>
+              <li class="w-target"><div class="w-block"><span class="w-name">Rust の実装</span><code class="w-result">code_issued</code></div></li>
               <li class="w-target"><div class="w-block"><span class="w-name">TypeScript の実装</span><code class="w-result">code_issued</code></div></li>
-              <li class="w-target w-provider"><div class="w-block"><span class="w-name">OpenID Provider</span><span class="w-sub">Lyren の実行ファイル、評価用</span><code class="w-result">code_issued</code></div>
-                <ul class="w-plugs" aria-label="外部のソフトウェア"><li>時計</li><li>乱数</li><li>暗号</li><li>TLS</li><li>保存</li></ul>
+              <li class="w-target w-provider"><div class="w-block"><span class="w-name">OpenID Provider</span><span class="w-sub">TypeScript の実装を使用するデモ</span><code class="w-result">code_issued</code></div>
+                <ul class="w-plugs" aria-label="外部のソフトウェア"><li>時計</li><li>乱数</li><li>暗号</li><li>保存</li></ul>
               </li>
             </ul>
             <div class="w-history" hidden>
@@ -412,16 +439,18 @@
             <div><dt>PKCE</dt><dd>機密クライアントは、nonce を使用する場合に省略できます。</dd></div>
           </dl>
           </div>
-          <figcaption id="world-caption">saniwa-lyren の構成。この図は規則の動作を再現したもので、反例は、4回以内の操作の順序をすべて試して探索します。</figcaption>
+          <figcaption id="world-caption">saniwa-lyren の規則と、規則から生成する実装。この図は規則の動作を簡略化して再現したもので、反例は、4回以内の操作の順序をすべて試して探索します。</figcaption>
         </figure>
         <h3>標準仕様に基づく規則の記述</h3>
-        <p>標準仕様の要件は、状態、操作、判定に分けて、Lyren の規則として記述します。証明と各プログラミング言語の実装は、いずれもこの規則をもとに作成します。OAuth 2.0 と OAuth 2.1 で要件が異なる箇所は、設定で切り替えます。</p>
-        <p>対象の標準仕様は、RFC 6749、RFC 7636、OpenID Connect Core 1.0 です。策定中の OAuth 2.1 の草案にも対応し、2026年12月11日に公開された <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a> を参照しています。</p>
+        <p>正本は Lyren で記述した規則です。規則は、状態、操作、判定を定義します。証明と各プログラミング言語の実装は、いずれもこの規則をもとに作成します。</p>
+        <p>規則が参照する標準仕様は、RFC 6749、RFC 7636、RFC 9700 と、OAuth 2.1 の草案です。草案は策定中で、正式な標準仕様ではありません。saniwa-lyren は、2026年12月11日に公開された <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a> を参照しています。規則は、すべての認可リクエストに <code>redirect_uri</code> が含まれる OpenID Connect での利用を前提とします。</p>
         <p>発行先と異なるクライアントが使用済みの認可コードを提示した場合、saniwa-lyren はリクエストを拒否しますが、発行済みのトークンは失効させません。失効させると、認可コードを入手した第三者が、正規のクライアントのトークンを無効にできるためです。OAuth 2.1 の草案も、不正なリクエストを受けた場合にトークンを失効させないことを推奨しています。saniwa-lyren は、発行先と異なるクライアントのリクエストにもこの推奨が当てはまると解釈しています。</p>
-        <h3>クライアントごとの設定</h3>
-        <p>OAuth 2.0 と OAuth 2.1 のどちらの設定を適用するかは、クライアントごとに選択できます。選択しない場合は、OAuth 2.1 の設定を適用します。適用する設定は認可コードの発行時に記録するため、発行後に設定を変更しても、発行済みの認可コードには影響しません。</p>
+        <h3>ホストが渡す値</h3>
+        <p>ホストは、規則を呼び出すプログラムです。ホストは、クライアント認証、<code>redirect_uri</code> の比較、<code>code_verifier</code> の検証を行い、結果を規則に渡します。規則は、渡された値から返答と状態の変化を決定します。ホストが値を求めた方法は確認しません。</p>
+        <h3>OAuth 2.0 と OAuth 2.1</h3>
+        <p>ホストは、認可コードの発行時に、OAuth 2.0 と OAuth 2.1 のどちらを適用するかを指定します。適用するバージョンは認可コードとともに記録するため、発行後にクライアントの登録内容を変更しても、発行済みの認可コードには影響しません。</p>
         <table class="settings">
-          <caption>設定によって異なる要件</caption>
+          <caption>バージョンによって異なる要件</caption>
           <thead>
             <tr><td></td><th scope="col">OAuth 2.0</th><th scope="col">OAuth 2.1</th></tr>
           </thead>
@@ -431,25 +460,70 @@
             <tr><th scope="row">公開クライアントの PKCE</th><td>必須</td><td>必須</td></tr>
           </tbody>
         </table>
-        <p>送信された <code>redirect_uri</code> は、どちらの設定でも、認可リクエストの値と一致する必要があります。そのほかの規則も、どちらの設定でも同じです。</p>
+        <p>送信された <code>redirect_uri</code> は、どちらのバージョンでも、認可リクエストの値と一致する必要があります。そのほかの規則も、どちらのバージョンでも同じです。</p>
         <p>PKCE を省略するには、認可リクエストに <code>nonce</code> を含める必要があります。規則が確認するのは <code>nonce</code> の有無だけで、クライアントが ID トークンの <code>nonce</code> を検証することは確認できません。</p>
-        <p>2つの設定の内容は saniwa-lyren が定めたもので、標準仕様の要件とは異なります。RFC 6749 では、認可リクエストに <code>redirect_uri</code> を含めた場合に限り、トークンリクエストでも必須です。RFC 6749 に PKCE の規定はありません。OAuth 2.1 の草案では、条件を満たす機密クライアントは PKCE を省略できます。</p>
-        <h3>操作の順序によらない性質の証明</h3>
-        <p>操作をどの順序で実行しても成り立つ性質を証明します。証明した性質は、OAuth 2.0 と OAuth 2.1 のどちらの設定でも成り立ちます。</p>
-        <h3>実装の生成と実行</h3>
-        <p>規則からは、Rust、Blood、TypeScript の実装を生成します。生成した実装が規則と同じ判定結果を返すことは、Lyren の型検査器で検証します。また、Lyren の実行ファイルとして動作する評価用の OpenID Provider を提供します。この OpenID Provider は、時計、乱数、暗号、TLS、データの保存に外部のソフトウェアを使用します。</p>
-        <p>Go と Java の実装の生成には、今後対応する予定です。</p>
+        <p>表の要件は saniwa-lyren が定めたもので、標準仕様の要件と完全には一致しません。RFC 6749 では、認可リクエストに <code>redirect_uri</code> を含めた場合に限り、トークンリクエストでも必須です。RFC 6749 に PKCE の規定はありません。OAuth 2.0 での PKCE の要件は、RFC 9700 の2.1.1節に従います。OAuth 2.1 の草案では、条件を満たす機密クライアントは PKCE を省略できます。</p>
+        <h3 id="properties">証明済みの性質</h3>
+        <p>主な性質と成立条件は次のとおりです。これらの性質は、OAuth 2.0 と OAuth 2.1 のどちらでも成り立ちます。</p>
+        <dl class="items">
+          <dt>認可コードの交換は最大1回</dt>
+          <dd>空の状態から開始すれば、操作をどの順序で実行しても成り立ちます。</dd>
+          <dt>再提示の記録によるトークンの失効</dt>
+          <dd>認可コードの再提示が記録されると、そのコードから発行したすべてのトークンは失効します。再提示を記録するのは、発行先のクライアントが使用済みのコードを提示し、クライアント認証、<code>redirect_uri</code>、<code>code_verifier</code> の確認をすべて通過した場合です。</dd>
+          <dt>発行先と異なるクライアントによる状態の変更の防止</dt>
+          <dd>発行先と異なるクライアントがコードを提示しても、状態は変わりません。この性質はどの状態でも成り立ち、使用済みのコードも対象です。</dd>
+          <dt>期限切れのコードによる状態の変更の防止</dt>
+          <dd>期限切れで未使用のコードを提示しても、状態は変わりません。この性質はどの状態でも成り立ちます。有効期限はホストが指定し、規則は有効期間の長さを制限しません。</dd>
+        </dl>
+        <p>これらの証明では、操作を1つずつ実行します。同時に届くリクエストは、<a href="#plugin-verification">別のモデル</a>で扱います。そのほかの定理は、<a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/ja/properties.md">性質の一覧</a>に記載しています。</p>
+        <h3>実装の生成</h3>
+        <p>規則からは、TypeScript と Rust の実装を生成します。生成器は、Node.js で動作する TypeScript のプログラムです。Lyren の型検査器がエクスポートした規則を読み取り、実装を出力します。生成した実装には、返答と最大1つのイベントを決定する関数 <code>rule</code> と、イベントを状態に適用する関数 <code>apply</code> が含まれます。</p>
+        <p>Blood の生成は開発中です。Go と Java の実装の生成には、今後対応する予定です。</p>
       </section>
 
-      <section id="reasons">
-        <h2>Lyren を使用する理由</h2>
-        <p>Lyren には、証明を記述するための言語と、実行するプログラムを記述するための言語があります。Lyren では、それぞれを「方言」と呼びます。</p>
-        <h3>依存型による証明</h3>
-        <p>証明用の方言では、「操作をどの順序で実行しても、認可コードの交換は最大1回である」といった性質を、帰納法で証明できます。個別の例を確認するテストと異なり、すべての操作の順序を対象にできます。また、証明のない仮定を使用した場合は、明示的に許可しない限り型検査に失敗します。そのため、証明の漏れを検出できます。</p>
-        <h3>外部の処理を使用する関数の区別</h3>
-        <p>実行用の方言では、時計、乱数、通信を使用する関数は、そのことを型に宣言する必要があります。宣言せずに使用すると、型検査に失敗します。saniwa-lyren では、リクエストの可否を判定する関数から時計や乱数を直接使用せず、現在時刻などの値を引数で渡します。そのため、判定の結果は引数だけで決まり、有効期限の直前や直後の動作もテストで再現できます。</p>
-        <h3>値の範囲と状態遷移の制限</h3>
-        <p>Lyren の型では、値の範囲と、許可する状態遷移を定義できます。saniwa-lyren では、認可コードの有効期間の上限と、使用済みの認可コードを未使用に戻せないことを型で定義します。これらに違反するプログラムは、実行する前に型検査で検出できます。</p>
+      <section id="conformance">
+        <h2>標準仕様への適合</h2>
+        <p>saniwa-lyren は、標準仕様の要件をどのように扱うかを、要件ごとに Lyren で宣言します。この宣言から<a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/generated/standards/conformance.ja.md">対応表</a>を生成します。対応表では、証明した要件、証明に含まれない部分、ホストが行うことを確認できます。</p>
+        <p>宣言の対象は、認可コードの発行と交換に関する RFC 6749、RFC 7636、RFC 9700 の要件です。OAuth 2.1 の草案の要件も一部だけ宣言しています。これらの文書のすべての要件を宣言しているわけではありません。</p>
+        <h3>要件の扱い</h3>
+        <p>1つの宣言は、標準仕様から1つの要件を引用し、次のいずれかの扱いを指定します。</p>
+        <dl class="items">
+          <dt>満たす</dt>
+          <dd>証明が要件の全体を示します。この扱いの要件はまだありません。</dd>
+          <dt>一部を満たす</dt>
+          <dd>証明が要件の一部を示します。宣言には、残る部分の説明も記載します。</dd>
+          <dt>ホストの責任</dt>
+          <dd>要件を満たす責任はホストにあります。宣言には、TLS の要求や推測できないコードの生成など、ホストが行うことを記載します。</dd>
+          <dt>未対応</dt>
+          <dd>このプロジェクトは要件に対応していません。宣言には理由を記載します。</dd>
+          <dt>対象外</dt>
+          <dd>要件はこのプロジェクトに当てはまりません。クライアントに対する要件がその例です。宣言には理由を記載します。</dd>
+        </dl>
+        <h3>命題と証明</h3>
+        <p>「満たす」と「一部を満たす」の要件には、命題と証明があります。命題は、要件が規則にとって何を意味するかを Lyren で記述したものです。証明は規則についての定理から組み立て、命題を証明していることを Lyren の型検査器で確認します。</p>
+        <p>たとえば、RFC 6749 の4.1.2節には「The authorization code MUST expire shortly after it is issued to mitigate the risk of leaks.」という要件があります。認可コードは、漏洩のリスクを軽減するため、発行後の短い期間で失効しなければならないという内容です。この要件の命題は次のとおりです。</p>
+        <figure class="excerpt">
+          <figcaption><a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/standards/claims/code_expires_shortly.lyr">standards/claims/code_expires_shortly.lyr</a></figcaption>
+          <pre data-source="standards/claims/code_expires_shortly.lyr" tabindex="0" role="group" aria-label="認可コードの有効期限についての命題"><code>let {pub} code_expires_shortly_claim : type 0 := (
+  expired_code_changes_nothing :
+    forall (w : world) (p : presentation) (g : grant) -&gt;
+      unused_and_expired w p g -&gt; changes_nothing w p,
+  expired_code_is_not_accepted :
+    forall (w : world) (p : presentation) (g : grant) -&gt;
+      unused_and_expired w p g -&gt; not_accepted w p
+)</code></pre>
+        </figure>
+        <p>この命題は、期限切れで未使用のコードを提示しても状態が変わらず、リクエストが受け付けられないことを表します。有効期限はホストが指定するため、短い期間で失効することは命題に含まれません。そのため扱いは「一部を満たす」です。短い有効期間の指定は、残る部分として宣言に記載しています。</p>
+        <h3>設計判断と選択の影響</h3>
+        <p>標準仕様の解釈は、設計判断として宣言します。OAuth 2.0 と OAuth 2.1 の選択による影響も、利用者、正規のクライアント、第三者に分けて宣言します。それぞれの宣言には、命題と証明か、証明していない理由のいずれかを記載します。</p>
+        <h3>人が確認する内容</h3>
+        <p>検査では、扱いのない要件、証明の不足、宣言と対応表の不一致を検出します。次の内容は検査で確認できないため、人が確認します。</p>
+        <ul>
+          <li>宣言に要件の漏れがないこと</li>
+          <li>引用が標準仕様の原文と一致すること</li>
+          <li>命題の意味が要件と一致すること</li>
+          <li>残る部分とホストの責任の説明が正しいこと</li>
+        </ul>
       </section>
 
       <section id="mechanism">
@@ -492,10 +566,10 @@
           </svg>
           <figcaption id="checks-caption">証明と照合は、Lyren の型検査器で検査します。</figcaption>
         </figure>
-        <p>読み取りの照合は、生成したコードの正しさを証明するものではありません。識別子の比較、時刻の比較、対応表の更新も対象外です。実行結果の照合も、代表的な入力以外での一致は保証しません。</p>
-        <p>一部の実装は手書きです。手書きの実装では、可否の判定だけを照合します。</p>
+        <p>証明の対象は Lyren の規則であり、生成したコードではありません。読み取りの照合も、生成したコードの正しさを証明するものではありません。識別子の比較、時刻の比較、対応表の更新も対象外です。実行結果の照合も、代表的な入力以外での一致は保証しません。</p>
         <p>規則や実装を意図的に誤った内容に変更し、証明や照合が失敗することも確認します。</p>
-        <h3>プラグインの検証</h3>
+        <h3 id="plugin-verification">プラグインの検証</h3>
+        <p>次の図は、計画している検証の全体を示します。現在は、保存方式のモデルと要件を Lyren で検査しています。プラグインの実装の検査、「検証済み」の印の作成、接続は未実装です。</p>
         <figure class="checks" aria-labelledby="plugin-checks-caption">
           <svg class="art art-wide" viewBox="0 0 752 226" role="img" aria-label="保存方式のモデルがプラグインの要件を満たすことと、要件が十分であることは、Lyren で検査する。プラグインの実装とモデルの対応は、人が確認する。実装は、各言語の型検査と検証ツールによる静的な検査と、実際のデータベースを使用するテストで検査する。両方の検査の実行結果から検証済みの印を作成し、印のあるプラグインを OpenID Provider に接続する。">
             <rect class="v-node" x="1" y="10" width="150" height="48" rx="6"/><text class="v-name" x="76" y="38.5">保存方式のモデル</text>
@@ -541,25 +615,53 @@
           </svg>
           <figcaption id="plugin-checks-caption">プラグインの要件は、証明用の規則とは独立に定義します。</figcaption>
         </figure>
-        <p>モデルの証明は、プラグインの実装の正しさを保証しません。また、データベースの条件付き更新の途中に、別の処理が割り込まないことを前提とします。</p>
-        <p>プラグインの契約には、保存済みの行を無条件に上書きする操作がありません。そのため、契約の操作だけを使用するプラグインは、使用済みの認可コードを未使用に戻せません。ただし、誤った SQL の実行は契約では防げないため、データベースのテストで検出します。</p>
-        <p>「検証済み」の印は、プラグインに誤りがないことや、悪意がないことを保証しません。</p>
+        <p>保存方式の要件は、無条件の書き込みを禁止します。また、リクエストが成功できるのは、条件付き更新に成功した後だけです。要件を満たすどの保存方式でも、同じ認可コードの交換に成功するリクエストは最大1つであることを証明しています。この性質は、同時に届くリクエストの操作がどの順序で実行されても成り立ちます。</p>
+        <p>モデルは、条件付き更新の途中に別の操作が割り込まないことを前提とします。認可コードの有効期限とトークンの記録は、モデルに含まれません。データベースや実装がモデルのとおりに動作することは、証明では保証しません。</p>
+        <p>「検証済み」の印は、プラグインに誤りや悪意がないことを保証するものではありません。</p>
+      </section>
+
+      <section id="demo">
+        <h2>デモ</h2>
+        <p><a href="https://lyren-demo.saniwa.kosui.me/?lang=ja">デモ</a>は、Cloudflare Workers で動作する OpenID Provider と、OpenID Provider に接続するクライアントで構成します。評価用のため、本番の認証には使用できません。</p>
+        <h3>デモで実行できる操作</h3>
+        <ul>
+          <li>デモ用の利用者でログインし、クライアントへの情報の提供を許可して、認可コードをトークンと交換する</li>
+          <li>誤った <code>code_verifier</code> でコードを交換し、リクエストが拒否されることを確認する</li>
+          <li>使用済みのコードを再送し、アクセストークンが失効することを確認する</li>
+          <li>登録されていない <code>redirect_uri</code> を指定して、認可リクエストを送信する</li>
+        </ul>
+        <h3>生成した実装と手書きの実装</h3>
+        <p>認可コードの発行と交換の判定と、使用済みのコードが再び提示された場合のトークンの失効には、規則から生成した TypeScript の実装を使用します。生成した Rust の実装は使用していません。</p>
+        <p>認可リクエスト、ログイン、同意、セッション、ID トークン、ログアウトの規則は、手書きの Lyren を Wasm にコンパイルしたものです。データの保存と暗号の処理は、手書きの TypeScript で実装しています。これらの手書きの実装は、証明した規則との照合の対象外です。データの保存が保存方式の要件を満たすことも検査していません。</p>
+      </section>
+
+      <section id="reasons">
+        <h2>Lyren を使用する理由</h2>
+        <h3>依存型による証明</h3>
+        <p>Lyren には、証明を記述できる dependent という方言があります。この方言では、帰納法を使用して、すべての操作の順序で成り立つ性質を証明できます。個別の例を確認するテストとは、この点が異なります。</p>
+        <h3>規則と証明の言語の統一</h3>
+        <p>規則と証明は同じ言語で記述し、同じ型検査器で検査します。証明は規則の定義を直接参照します。そのため、規則を別の検証用の言語に変換する必要はありません。</p>
+        <h3>状態と判定の型による定義</h3>
+        <p>認可コードの状態、返答、各判定の結果は、取りうる値をすべて列挙した型として定義します。場合分けに漏れのある判定は、型検査に失敗します。また、現在時刻や照合の結果は、規則に値として渡します。そのため、判定の結果は入力だけで決まります。</p>
       </section>
 
       <section id="limits">
         <h2>検証の対象外</h2>
-        <p>次の項目は検証の対象に含まれず、正しく動作することを前提とします。</p>
+        <p>次の項目は検証の対象に含まれません。</p>
         <ul>
-          <li>文字列の比較や時刻の計算など、判定に渡す値を求める処理</li>
-          <li>判定結果の一覧を出力するプログラムと、各プログラミング言語の実行環境</li>
-          <li>時計、乱数、暗号、TLS、データの保存に使用する外部のソフトウェア</li>
-          <li>データベースなどの外部サービス</li>
+          <li>クライアント認証の結果や文字列の比較結果など、規則に渡す値をホストが求める処理</li>
+          <li>代表的な入力以外での、生成した状態遷移と規則の一致</li>
+          <li>規則の読み取り、コードの出力、結果の比較を行うプログラムと、Node.js、Rust のコンパイラー</li>
+          <li>データベースや保存の実装とモデルの対応</li>
+          <li><code>redirect_uri</code> を含まない認可リクエスト</li>
+          <li>クライアントによる ID トークンの <code>nonce</code> の検証</li>
         </ul>
+        <p>詳細は、<a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/ja/limitations.md">制限事項</a>に記載しています。</p>
       </section>
 
       <section id="run">
         <h2>検証の実行</h2>
-        <p>Lyren の <code>nightly-2026-12-31.244</code> を使用します。インストールスクリプトは、配布物の SHA-256 を検証した後に、ファイルを展開します。</p>
+        <p>次のコマンドで、規則と、規則についての証明を検査します。規則を誤った内容に変更すると証明が失敗することも確認します。Lyren の <code>nightly-2026-12-31.244</code> を使用します。インストールスクリプトは、配布物の SHA-256 を検証した後に、ファイルを展開します。</p>
         <pre tabindex="0" role="group" aria-label="saniwa-lyren を取得するコマンド"><code>git clone https://github.com/saniwa-auth/saniwa-lyren.git
 cd saniwa-lyren</code></pre>
         <div class="tabs" data-tabs>
@@ -581,7 +683,7 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
             <p>検証は、ネットワーク接続を無効にしたコンテナの中で実行します。</p>
           </div>
         </div>
-        <p>すべての検証に成功すると、<code>OK</code> が出力されます。</p>
+        <p>誤った規則のテストでは、意図的にエラーを出力します。最後の行が <code>OK</code> であれば、検証は成功です。対応表、生成コード、プラグインのモデルを検査するコマンドは、<a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/ja/development.md">開発ガイド</a>に記載しています。</p>
       </section>
 
       <!-- shared:basics -->
@@ -796,7 +898,8 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
     </main>
   </div>
   <footer>
-    <p>別の版: <a href="/ja/lean/">saniwa-lean</a></p>
+    <p>関連プロジェクト: <a href="/ja/lean/">saniwa-lean</a></p>
+    <p>TypeScript の DSL を使用していた<a href="https://github.com/iwasa-kosui/saniwa">以前の saniwa</a> は、開発を終了しました。以前の saniwa を本番環境で利用することは推奨しません。</p>
   </footer>
 </body>
 </html>
