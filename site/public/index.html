@@ -182,7 +182,7 @@
 
       <section id="status">
         <h2>Status</h2>
-        <p>The rules cover one part of OAuth: issuing an authorization code and exchanging it for a token.</p>
+        <p>The rules cover one part of OAuth: issuing an authorization code and exchanging it for a token. The decision to issue a code checks only whether PKCE can be omitted and whether the code number is already in use. It does not check the rest of the authorization request.</p>
         <h3>Available now</h3>
         <ul>
           <li>Rules for issuing and exchanging authorization codes, and machine-checked proofs about them</li>
@@ -468,7 +468,7 @@
           <dt>A code is exchanged at most once</dt>
           <dd>This holds for every order of operations that starts from the empty state.</dd>
           <dt>A recorded replay revokes the tokens</dt>
-          <dd>Once the rules record a replay of a code, every token issued from the code is revoked. The rules record a replay when the original client presents a used code and the request passes the checks of client authentication, <code>redirect_uri</code>, and <code>code_verifier</code>.</dd>
+          <dd>Once the rules record a replay of a code, every token issued from the code is revoked. This holds for every order of operations that starts from the empty state. The rules record a replay when the original client presents a used code and the request passes the checks of client authentication, <code>redirect_uri</code>, and <code>code_verifier</code>.</dd>
           <dt>A request from another client changes nothing</dt>
           <dd>This holds in every state, even for a used code.</dd>
           <dt>An expired, unused code changes nothing</dt>
@@ -483,7 +483,8 @@
       <section id="conformance">
         <h2>Conformance to the standards</h2>
         <p>saniwa-lyren declares in Lyren how it treats each requirement of the standards. A <a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/generated/standards/conformance.md">conformance table</a> is generated from these declarations. The table shows which requirements are proved, what the proofs leave out, and what the host must do.</p>
-        <p>The declarations cover requirements of RFC 6749, RFC 7636, and RFC 9700 on issuing and exchanging authorization codes. They also cover a few requirements of the OAuth 2.1 draft. They do not cover all the requirements of these documents.</p>
+        <p>The declarations cover requirements of RFC 6749, RFC 7636, RFC 8252, RFC 8414, RFC 9700, and OpenID Connect Core 1.0 on issuing and exchanging authorization codes. They also cover a few requirements of the OAuth 2.1 draft. They do not cover all the requirements of these documents.</p>
+        <p>Declaring a requirement does not mean that the rules satisfy it. Many of the declared requirements of RFC 8252, RFC 8414, and OpenID Connect Core 1.0 are host duties. The rules do not receive the redirection URI and do not build ID tokens. saniwa-lyren does not support OpenID Connect yet.</p>
         <h3>Treatment of requirements</h3>
         <p>Each declaration quotes one requirement from a standard and gives it one of the following treatments.</p>
         <dl class="items">
@@ -514,7 +515,8 @@
         </figure>
         <p>The proposition states that a request with an expired, unused code changes nothing and is not accepted. It does not state that the code expires shortly, because the host chooses the expiry time. The treatment is therefore “partly met”, and the declaration describes the choice of a short lifetime as the remaining part.</p>
         <h3>Design decisions and effects of choices</h3>
-        <p>Interpretations of the standards are declared as design decisions. The effects of choosing OAuth 2.0 or OAuth 2.1 are also declared for the user, the legitimate client, and third parties. Each declaration either has a proposition and a proof, or gives the reason why it is not proved.</p>
+        <p>Interpretations of the standards are declared as design decisions. So far, one decision is declared: a replay with a mismatched <code>redirect_uri</code> does not revoke tokens.</p>
+        <p>The effects of a choice are declared separately for OAuth 2.0 and OAuth 2.1, and for the user, the legitimate client, and third parties. So far, one effect is declared: the omission of <code>redirect_uri</code> in the token request. Each explanation either has a proposition and a proof, or gives the reason why it is not proved.</p>
         <h3>Points that a person reviews</h3>
         <p>The check rejects a requirement without a treatment, a missing proof, and a table that differs from the declarations. It cannot confirm the following points.</p>
         <ul>
@@ -631,7 +633,7 @@
         </ul>
         <h3>Generated and handwritten parts</h3>
         <p>The demo uses the generated TypeScript to decide the issue and the exchange of authorization codes, and the revocation of tokens when a used code is presented again. It does not use the generated Rust.</p>
-        <p>The rules for the authorization request, sign-in, consent, sessions, ID tokens, and logout are handwritten in Lyren and compiled to Wasm. The storage and the cryptography are handwritten in TypeScript. These parts are not compared with the proved rules, and the storage is not checked against the requirements for storage methods.</p>
+        <p>The rules for the authorization request, sign-in, consent, sessions, ID tokens, and logout are handwritten in Lyren and compiled to Wasm. The client authentication is also decided there. The storage and the cryptography are handwritten in TypeScript. So is the code that builds the inputs of the generated functions and compares <code>redirect_uri</code> and <code>code_verifier</code>. These parts are not compared with the proved rules, and the storage is not checked against the requirements for storage methods.</p>
       </section>
 
       <section id="reasons">
@@ -681,7 +683,7 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
             <p>The verification runs in a container without network access.</p>
           </div>
         </div>
-        <p>The tests with incorrect rules print errors on purpose. The verification succeeds if the last line is <code>OK</code>. The <a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/development.md">development guide</a> describes the commands that check the conformance table, the generated code, and the plugin model.</p>
+        <p>The tests with incorrect rules print errors on purpose. The verification succeeds if the last line is <code>OK</code>. The <a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/development.md">development guide</a> describes how to check the generated code and the plugin model. The <a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/standards.md">document on the standards</a> describes the commands that check the conformance table.</p>
       </section>
 
       <!-- shared:basics -->

@@ -182,7 +182,7 @@
 
       <section id="status">
         <h2>対応範囲</h2>
-        <p>規則の対象は、OAuth のうち、認可コードの発行と、認可コードとトークンの交換です。</p>
+        <p>規則の対象は、OAuth のうち、認可コードの発行と、認可コードとトークンの交換です。発行の判定で確認するのは、PKCE を省略できるかどうかと、認可コードの番号が既に使われていないことだけです。認可リクエストのそのほかの内容は確認しません。</p>
         <h3>現在提供しているもの</h3>
         <ul>
           <li>認可コードの発行と交換の規則と、Lyren で検証済みの証明</li>
@@ -258,7 +258,7 @@
               <g class="p-steps"><g class="p-step"><rect x="16" y="160" width="160" height="30" rx="5"/><text x="96" y="179" text-anchor="middle">未使用なら使用済みに更新</text></g><path class="p-arrow" d="M96,190V203M93,200L96,203L99,200"/><g class="p-step"><rect x="16" y="204" width="160" height="30" rx="5"/><text x="96" y="223" text-anchor="middle">更新件数を確認</text></g><path class="p-arrow" d="M96,234V247M93,244L96,247L99,244"/><g class="p-step"><rect x="16" y="248" width="160" height="30" rx="5"/><text x="96" y="267" text-anchor="middle">1件なら成功</text></g></g></g>
               <path class="c-block" d="M624,30H784Q792,30 792,38V346Q792,354 784,354H624Q612,354 612,346V322C622,322 628,317 628,310C628,303 622,298 612,298V228L628,214L612,200V127L628,131V105L612,109V38Q612,30 624,30Z"/>
               <text class="p-provider" x="710" y="60" text-anchor="middle">OpenID Provider</text>
-              <text class="p-logic" x="710" y="80" text-anchor="middle">証明済みのロジック</text>
+              <text class="p-logic" x="710" y="80" text-anchor="middle">規則のロジック</text>
               <text class="p-socket" x="640" y="123">データの保存</text><text class="p-socket" x="640" y="219">認証方式</text><text class="p-socket" x="640" y="315">画面</text>
               <path class="p-barrier" d="M406,190V238" hidden/>
               <g class="p-part" data-part="storage" transform="translate(480 118)"><path class="c-body" d="M8,-26H132V-9L148,-13V13L132,9V26H8Q0,26 0,18V-18Q0,-26 8,-26Z"/><text x="66" y="5.0" class="p-name" text-anchor="middle"><tspan x="66" dy="0">PostgreSQL</tspan></text></g><g class="p-part" data-part="authentication" transform="translate(480 214)"><path class="c-body" d="M8,-26H132V-14L148,0L132,14V26H8Q0,26 0,18V-18Q0,-26 8,-26Z"/><text x="66" y="5.0" class="p-name" text-anchor="middle"><tspan x="66" dy="0">パスキー</tspan></text></g><g class="p-part" data-part="interface" transform="translate(480 310)"><path class="c-body" d="M8,-26H132V-12C142,-12 148,-7 148,0C148,7 142,12 132,12V26H8Q0,26 0,18V-18Q0,-26 8,-26Z"/><text x="66" y="-3.0" class="p-name" text-anchor="middle"><tspan x="66" dy="0">サーバーサイド</tspan><tspan x="66" dy="16">レンダリング</tspan></text></g>
@@ -286,7 +286,7 @@
               <path class="c-block" d="M10,490H50L46,502H70L66,490H157L170,502L183,490H271C271,498 276,502 282,502C288,502 293,498 293,490H330Q338,490 338,498V546Q338,554 330,554H10Q2,554 2,546V498Q2,490 10,490Z"/>
               <text class="p-socket" x="58" y="520" text-anchor="middle">データの保存</text><text class="p-socket" x="170" y="520" text-anchor="middle">認証方式</text><text class="p-socket" x="282" y="520" text-anchor="middle">画面</text>
               <text class="p-provider" x="16" y="544">OpenID Provider</text>
-              <text class="p-logic" x="324" y="544" text-anchor="end">証明済みのロジック</text>
+              <text class="p-logic" x="324" y="544" text-anchor="end">規則のロジック</text>
               <path class="p-barrier" d="M126,310V358" hidden/>
               <g class="p-part" data-part="storage" transform="translate(58 470)"><path class="c-body" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H8L12,32H-12L-8,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z"/><text x="0" y="4.0" class="p-name" text-anchor="middle"><tspan x="0" dy="0">PostgreSQL</tspan></text></g><g class="p-part" data-part="authentication" transform="translate(170 470)"><path class="c-body" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H13L0,32L-13,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z"/><text x="0" y="4.0" class="p-name" text-anchor="middle"><tspan x="0" dy="0">パスキー</tspan></text></g><g class="p-part" data-part="interface" transform="translate(282 470)"><path class="c-body" d="M-46,-20H46Q54,-20 54,-12V12Q54,20 46,20H11C11,28 6,32 0,32C-6,32 -11,28 -11,20H-46Q-54,20 -54,12V-12Q-54,-20 -46,-20Z"/><text x="0" y="-3.0" class="p-name" text-anchor="middle"><tspan x="0" dy="0">サーバーサイド</tspan><tspan x="0" dy="14">レンダリング</tspan></text></g>
               <path class="p-beam" d="M6,248V366" hidden/>
@@ -296,7 +296,7 @@
           <figcaption id="plugin-check-caption">プラグインの検証の例。図の実装と結果は例示で、実際に検証した実績を示すものではありません。</figcaption>
         </figure>
         <h3>要件を定義したプラグインの型</h3>
-        <p>プラグインの型には、操作の入力と出力に加えて、標準仕様の要件を定義します。Lyren の依存型を使用すると、型の中で値を参照できます。そのため、「返す有効期限は、発行時に保存した値と等しい」といった値どうしの関係も、要件として定義できます。</p>
+        <p>プラグインの型には、操作の入力と出力に加えて、標準仕様の要件を定義します。Lyren の依存型を使用すると、型の中で値を参照できます。そのため、操作の入力と結果の関係も、要件として定義できます。</p>
         <h3>接続前の違反の検出</h3>
         <p>必要な検証により、標準仕様への違反を本番環境で使用する前に検出します。検証の結果には、満たしていない要件が表示されます。</p>
       </section>
@@ -441,7 +441,7 @@
           </div>
           <figcaption id="world-caption">saniwa-lyren の規則と、規則から生成する実装。この図は規則の動作を簡略化して再現したもので、反例は、4回以内の操作の順序をすべて試して探索します。</figcaption>
         </figure>
-        <h3>標準仕様に基づく規則の記述</h3>
+        <h3>唯一の正本としての規則</h3>
         <p>正本は Lyren で記述した規則です。規則は、状態、操作、判定を定義します。証明と各プログラミング言語の実装は、いずれもこの規則をもとに作成します。</p>
         <p>規則が参照する標準仕様は、RFC 6749、RFC 7636、RFC 9700 と、OAuth 2.1 の草案です。草案は策定中で、正式な標準仕様ではありません。saniwa-lyren は、2026年12月11日に公開された <a href="https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-18.html">draft-ietf-oauth-v2-1-18</a> を参照しています。規則は、すべての認可リクエストに <code>redirect_uri</code> が含まれる OpenID Connect での利用を前提とします。</p>
         <p>発行先と異なるクライアントが使用済みの認可コードを提示した場合、saniwa-lyren はリクエストを拒否しますが、発行済みのトークンは失効させません。失効させると、認可コードを入手した第三者が、正規のクライアントのトークンを無効にできるためです。OAuth 2.1 の草案も、不正なリクエストを受けた場合にトークンを失効させないことを推奨しています。saniwa-lyren は、発行先と異なるクライアントのリクエストにもこの推奨が当てはまると解釈しています。</p>
@@ -469,7 +469,7 @@
           <dt>認可コードの交換は最大1回</dt>
           <dd>空の状態から開始すれば、操作をどの順序で実行しても成り立ちます。</dd>
           <dt>再提示の記録によるトークンの失効</dt>
-          <dd>認可コードの再提示が記録されると、そのコードから発行したすべてのトークンは失効します。再提示を記録するのは、発行先のクライアントが使用済みのコードを提示し、クライアント認証、<code>redirect_uri</code>、<code>code_verifier</code> の確認をすべて通過した場合です。</dd>
+          <dd>認可コードの再提示が記録されると、そのコードから発行したすべてのトークンは失効します。空の状態から開始すれば、操作をどの順序で実行しても成り立ちます。再提示を記録するのは、発行先のクライアントが使用済みのコードを提示し、クライアント認証、<code>redirect_uri</code>、<code>code_verifier</code> の確認をすべて通過した場合です。</dd>
           <dt>発行先と異なるクライアントによる状態の変更の防止</dt>
           <dd>発行先と異なるクライアントがコードを提示しても、状態は変わりません。この性質はどの状態でも成り立ち、使用済みのコードも対象です。</dd>
           <dt>期限切れのコードによる状態の変更の防止</dt>
@@ -484,7 +484,8 @@
       <section id="conformance">
         <h2>標準仕様への適合</h2>
         <p>saniwa-lyren は、標準仕様の要件をどのように扱うかを、要件ごとに Lyren で宣言します。この宣言から<a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/generated/standards/conformance.ja.md">対応表</a>を生成します。対応表では、証明した要件、証明に含まれない部分、ホストが行うことを確認できます。</p>
-        <p>宣言の対象は、認可コードの発行と交換に関する RFC 6749、RFC 7636、RFC 9700 の要件です。OAuth 2.1 の草案の要件も一部だけ宣言しています。これらの文書のすべての要件を宣言しているわけではありません。</p>
+        <p>宣言の対象は、認可コードの発行と交換に関する RFC 6749、RFC 7636、RFC 8252、RFC 8414、RFC 9700、OpenID Connect Core 1.0 の要件です。OAuth 2.1 の草案の要件も一部だけ宣言しています。これらの文書のすべての要件を宣言しているわけではありません。</p>
+        <p>要件を宣言していても、規則が要件を満たすとは限りません。RFC 8252、RFC 8414、OpenID Connect Core 1.0 について宣言した要件の多くは、ホストの責任です。規則はリダイレクト URI を受け取らず、ID トークンも作成しません。saniwa-lyren は、まだ OpenID Connect に対応していません。</p>
         <h3>要件の扱い</h3>
         <p>1つの宣言は、標準仕様から1つの要件を引用し、次のいずれかの扱いを指定します。</p>
         <dl class="items">
@@ -515,7 +516,8 @@
         </figure>
         <p>この命題は、期限切れで未使用のコードを提示しても状態が変わらず、リクエストが受け付けられないことを表します。有効期限はホストが指定するため、短い期間で失効することは命題に含まれません。そのため扱いは「一部を満たす」です。短い有効期間の指定は、残る部分として宣言に記載しています。</p>
         <h3>設計判断と選択の影響</h3>
-        <p>標準仕様の解釈は、設計判断として宣言します。OAuth 2.0 と OAuth 2.1 の選択による影響も、利用者、正規のクライアント、第三者に分けて宣言します。それぞれの宣言には、命題と証明か、証明していない理由のいずれかを記載します。</p>
+        <p>標準仕様の解釈は、設計判断として宣言します。現在の宣言は1件です。<code>redirect_uri</code> が一致しない再提示ではトークンを失効させないという判断を宣言しています。</p>
+        <p>選択による影響は、OAuth 2.0 と OAuth 2.1 のそれぞれについて、利用者、正規のクライアント、第三者に分けて宣言します。現在の宣言は、トークンリクエストでの <code>redirect_uri</code> の省略による影響の1件です。それぞれの説明には、命題と証明か、証明していない理由のいずれかを記載します。</p>
         <h3>人が確認する内容</h3>
         <p>検査では、扱いのない要件、証明の不足、宣言と対応表の不一致を検出します。次の内容は検査で確認できないため、人が確認します。</p>
         <ul>
@@ -566,7 +568,7 @@
           </svg>
           <figcaption id="checks-caption">証明と照合は、Lyren の型検査器で検査します。</figcaption>
         </figure>
-        <p>証明の対象は Lyren の規則であり、生成したコードではありません。読み取りの照合も、生成したコードの正しさを証明するものではありません。識別子の比較、時刻の比較、対応表の更新も対象外です。実行結果の照合も、代表的な入力以外での一致は保証しません。</p>
+        <p>証明の対象は Lyren の規則であり、生成したコードではありません。読み取りの照合も、生成したコードの正しさを証明するものではありません。識別子の比較、時刻の比較、表の更新も対象外です。実行結果の照合も、代表的な入力以外での一致は保証しません。</p>
         <p>規則や実装を意図的に誤った内容に変更し、証明や照合が失敗することも確認します。</p>
         <h3 id="plugin-verification">プラグインの検証</h3>
         <p>次の図は、計画している検証の全体を示します。現在は、保存方式のモデルと要件を Lyren で検査しています。プラグインの実装の検査、「検証済み」の印の作成、接続は未実装です。</p>
@@ -632,7 +634,7 @@
         </ul>
         <h3>生成した実装と手書きの実装</h3>
         <p>認可コードの発行と交換の判定と、使用済みのコードが再び提示された場合のトークンの失効には、規則から生成した TypeScript の実装を使用します。生成した Rust の実装は使用していません。</p>
-        <p>認可リクエスト、ログイン、同意、セッション、ID トークン、ログアウトの規則は、手書きの Lyren を Wasm にコンパイルしたものです。データの保存と暗号の処理は、手書きの TypeScript で実装しています。これらの手書きの実装は、証明した規則との照合の対象外です。データの保存が保存方式の要件を満たすことも検査していません。</p>
+        <p>認可リクエスト、ログイン、同意、セッション、ID トークン、ログアウトの規則は、手書きの Lyren を Wasm にコンパイルしたものです。クライアント認証の判定も、この手書きの Lyren で行います。データの保存と暗号の処理は、手書きの TypeScript で実装しています。生成した関数に渡す入力の組み立てと、<code>redirect_uri</code> と <code>code_verifier</code> の比較も、手書きの TypeScript で行います。これらの手書きの実装は、証明した規則との照合の対象外です。データの保存が保存方式の要件を満たすことも検査していません。</p>
       </section>
 
       <section id="reasons">
@@ -683,7 +685,7 @@ LYREN_DIST="$HOME/lyren/lyren-linux-x86_64" sh toolchain/docker.sh</code></pre>
             <p>検証は、ネットワーク接続を無効にしたコンテナの中で実行します。</p>
           </div>
         </div>
-        <p>誤った規則のテストでは、意図的にエラーを出力します。最後の行が <code>OK</code> であれば、検証は成功です。対応表、生成コード、プラグインのモデルを検査するコマンドは、<a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/ja/development.md">開発ガイド</a>に記載しています。</p>
+        <p>誤った規則のテストでは、意図的にエラーを出力します。最後の行が <code>OK</code> であれば、検証は成功です。生成コードとプラグインのモデルの検査方法は、<a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/ja/development.md">開発ガイド</a>に記載しています。対応表を検査するコマンドは、<a href="https://github.com/saniwa-auth/saniwa-lyren/blob/main/docs/ja/standards.md">標準仕様の宣言の文書</a>に記載しています。</p>
       </section>
 
       <!-- shared:basics -->
