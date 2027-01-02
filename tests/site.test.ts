@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const root = new URL("../site/public/", import.meta.url);
-const translations = [["/ja/", "/"], ["/ja/lyren/", "/lyren/"]] as const;
+const translations = [["/ja/", "/"], ["/ja/lean/", "/lean/"]] as const;
 const paths = translations.flat();
 const pageAt = (path: string): string => readFileSync(new URL(`.${path}index.html`, root), "utf8");
 
@@ -14,6 +14,15 @@ const preBlocks = (html: string): readonly { readonly source: string | undefined
 
 const valuesOf = (page: string, name: string): readonly string[] =>
   [...page.matchAll(new RegExp(`<[a-z][^>]*?\\s${name}="([^"]*)"`, "gu"))].map(([, value = ""]) => value);
+
+const missingTargets = (page: string): readonly string[] =>
+  [...valuesOf(page, "href"), ...valuesOf(page, "src")]
+    .filter((target) => target.startsWith("/"))
+    .filter((target) => {
+      const [file = "", id] = target.split("#");
+      if (!file.endsWith("/")) return !existsSync(new URL(`.${file}`, root));
+      return !existsSync(new URL(`.${file}index.html`, root)) || (id !== undefined && !valuesOf(pageAt(file), "id").includes(id));
+    });
 
 describe.each(paths)("公開ドキュメントページ %s", (path) => {
   const page = pageAt(path);
@@ -33,14 +42,48 @@ describe.each(paths)("公開ドキュメントページ %s", (path) => {
   });
 
   it("サイト内のページとファイルへのリンク先が存在する", () => {
-    const missing = [...valuesOf(page, "href"), ...valuesOf(page, "src")]
-      .filter((target) => target.startsWith("/"))
-      .filter((target) => {
-        const [file = "", id] = target.split("#");
-        if (!file.endsWith("/")) return !existsSync(new URL(`.${file}`, root));
-        return !existsSync(new URL(`.${file}index.html`, root)) || (id !== undefined && !valuesOf(pageAt(file), "id").includes(id));
-      });
-    expect(missing).toEqual([]);
+    expect(missingTargets(page)).toEqual([]);
+  });
+
+  it("canonical と og:url がページの URL と一致する", () => {
+    const url = `https://saniwa.kosui.me${path}`;
+    expect(/<link rel="canonical" href="([^"]*)">/u.exec(page)?.[1]).toBe(url);
+    expect(/<meta property="og:url" content="([^"]*)">/u.exec(page)?.[1]).toBe(url);
+  });
+
+  it("ナビゲーションの現在のページが、自身を指す", () => {
+    expect([...page.matchAll(/<a href="([^"]*)" aria-current="page">/gu)].map(([, href]) => href)).toEqual([path]);
+  });
+});
+
+describe.each(["404.html", "ja/404.html"])("%s", (file) => {
+  it("サイト内のページとファイルへのリンク先が存在する", () => {
+    expect(missingTargets(readFileSync(new URL(file, root), "utf8"))).toEqual([]);
+  });
+});
+
+const redirects = readFileSync(new URL("_redirects", root), "utf8")
+  .split("\n")
+  .filter((line) => line !== "")
+  .map((line) => line.split(" "));
+
+// 移動前の /lyren/ の目次にあったアンカー
+const movedAnchors = ["overview", "concept", "rules", "reasons", "mechanism", "limits", "run", "basics", "standards"];
+
+describe("移動したページの転送", () => {
+  it("以前の saniwa-lyren の URL を、末尾のスラッシュの有無によらず新しいトップへ恒久的に転送する", () => {
+    expect(redirects).toEqual([
+      ["/lyren", "/", "301"],
+      ["/lyren/", "/", "301"],
+      ["/ja/lyren", "/ja/", "301"],
+      ["/ja/lyren/", "/ja/", "301"],
+    ]);
+  });
+
+  it.each(redirects)("%s の転送先 %s があり、以前のアンカーも残る", (source, destination) => {
+    expect(existsSync(new URL(`.${source.replace(/\/$/u, "")}/index.html`, root))).toBe(false);
+    const ids = valuesOf(pageAt(destination ?? ""), "id");
+    expect(movedAnchors.filter((anchor) => !ids.includes(anchor))).toEqual([]);
   });
 });
 
@@ -48,7 +91,7 @@ const sharedNames = ["purpose", "basics", "standards"] as const;
 const sharedBlock = (page: string, name: string): string | undefined =>
   new RegExp(`<!-- shared:${name} -->([\\s\\S]*?)<!-- /shared:${name} -->`, "u").exec(page)?.[1];
 
-describe.each([["/ja/", "/ja/lyren/"], ["/", "/lyren/"]] as const)("Lean 版 %s と Lyren 版 %s", (lean, lyren) => {
+describe.each([["/ja/lean/", "/ja/"], ["/lean/", "/"]] as const)("Lean 版 %s と Lyren 版 %s", (lean, lyren) => {
   it.each(sharedNames)("共通部分 %s が両方の版にあり、中身が一致する", (name) => {
     const block = sharedBlock(pageAt(lean), name);
     expect(block?.trim()).toBeTruthy();
@@ -68,5 +111,12 @@ describe.each(translations)("日本語版 %s と英語版 %s", (japanese, englis
     expect(pages.map((page) => /<html lang="([^"]*)">/u.exec(page)?.[1])).toEqual(["ja", "en"]);
     expect(valuesOf(pages[0], "href")).toContain(english);
     expect(valuesOf(pages[1], "href")).toContain(japanese);
+  });
+
+  it("hreflang が両方の版を指し、既定は英語版にする", () => {
+    const expected = [["en", english], ["ja", japanese], ["x-default", english]].map(([lang, path]) => [lang, `https://saniwa.kosui.me${path}`]);
+    for (const page of pages) {
+      expect([...page.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)">/gu)].map(([, lang, href]) => [lang, href])).toEqual(expected);
+    }
   });
 });
