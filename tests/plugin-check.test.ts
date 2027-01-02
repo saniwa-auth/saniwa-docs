@@ -68,8 +68,8 @@ describe("プラグインの検証", () => {
   });
 });
 
-describe.each(["ja/lyren", "lyren"])("%s の初期表示", (path) => {
-  const page = readFileSync(new URL(`../site/public/${path}/index.html`, import.meta.url), "utf8");
+describe.each(["ja/index.html", "index.html"])("%s の初期表示", (path) => {
+  const page = readFileSync(new URL(`../site/public/${path}`, import.meta.url), "utf8");
   const figure = /<figure class="plugin-check"[\s\S]*?<\/figure>/u.exec(page)?.[0] ?? "";
   const arts = [...figure.matchAll(/<svg class="art [\s\S]*?\n {12}<\/svg>/gu)].map(([svg]) => svg);
   const values = (source: string, pattern: RegExp) => [...source.matchAll(pattern)].map(([, value = ""]) => value);
